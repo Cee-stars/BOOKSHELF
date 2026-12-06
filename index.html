@@ -255,6 +255,26 @@ button{background:none;border:0;cursor:pointer}
 }
 .page p[data-kw="1"] + p:not([data-kw]){margin-top:1.45em}
 
+/* ---------- 日本語の解説（本文には出さず、最後のページのボタンから開く） ---------- */
+.jpnote{margin:2.2em 0 .4em;padding-top:1.4em;border-top:1px solid rgba(128,128,128,.28)}
+.jpnote button{
+  width:100%;padding:15px;border-radius:16px;background:var(--ink-3);
+  color:var(--text);font-weight:800;font-size:15px;letter-spacing:.01em;
+}
+.jpnote .sub{display:block;margin-top:7px;text-align:center;font-size:11.5px;opacity:.6}
+.notes{max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.notes h4{
+  margin:18px 0 8px;font-family:var(--display);font-size:14px;
+  color:var(--dim);font-weight:800;letter-spacing:.02em;
+}
+.notes h4:first-child{margin-top:0}
+.notes p{margin:0 0 10px;font-size:14.5px;line-height:1.7}
+.notes p[data-kw="1"]{
+  margin:0;padding:.55em 0 .55em 1.15em;text-indent:-1.15em;
+  border-bottom:1px solid rgba(128,128,128,.22);line-height:1.6;
+}
+.notes p[data-kw="1"] + p:not([data-kw]){margin-top:1.1em}
+
 /* ---------- 文字装飾 ---------- */
 .mk{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .mk[data-hl="1"]{
@@ -541,6 +561,10 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
       <input type="file" id="fileIn" accept=".txt,text/plain" hidden>
       <div class="hint" id="stat">0 語</div>
 
+      <div class="label">日本語の解説（空でもOK）</div>
+      <textarea class="area" id="fNotes" style="min-height:120px"
+        placeholder="語注や文法の説明など。本文には出ません。最後のページの Japanese Notes から開けます。&#10;行頭に ## を付けると見出しになります。"></textarea>
+
       <div class="label">ジャンル<span id="autoTag" style="color:var(--g-business);margin-left:8px"></span></div>
       <div class="row" id="genres"></div>
 
@@ -626,6 +650,12 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
     <div class="themes" id="themes"></div>
   </div>
   <button class="ghost" data-close="1">閉じる</button>
+</div></div>
+
+<div class="sheet" id="sheetNotes"><div class="inner">
+  <h3 id="notesHead">Japanese Notes</h3>
+  <div class="notes" id="notesBody"></div>
+  <button class="ghost" data-close="1">Close</button>
 </div></div>
 
 <div class="sheet" id="sheetToc"><div class="inner">
@@ -745,7 +775,7 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 
 <script>
 "use strict";
-const APP_VER = "2026-12-06 8冊目を収録";   // どの版が動いているか確かめるための表示
+const APP_VER = "2026-12-06 日本語の解説を別ページにした";   // どの版が動いているか確かめるための表示
 
 /* ============ ジャンル定義 ============ */
 const GENRES = [
@@ -1224,6 +1254,7 @@ function openEditor(id){
   $("#editTitle").textContent = b?"本を編集":"本を追加";
   $("#fTitle").value = b?b.title:"";
   $("#fAuthor").value = b?(b.author||""):"";
+  $("#fNotes").value  = b?(b.notes||""):"";
   $("#fText").value = b?b.text:"";
   $("#btnDelete").hidden = !b;
   if(b){ fGenre=b.genre; fColor=b.color||null; }
@@ -1246,6 +1277,7 @@ async function saveBook(){
     id: editingId || (Date.now()+"-"+Math.random().toString(36).slice(2,7)),
     title, author:$("#fAuthor").value.trim(),
     text,
+    notes: $("#fNotes").value.trim(),      // 日本語の解説。本文とは別に持つ
     genre: fGenre || autoG,
     color: fColor || null,
     words: words(text),
@@ -1362,6 +1394,18 @@ function drawPart(toTop=true){
     paintPara(el,t);
     page.appendChild(el);
   });
+  // 日本語の解説は本文に混ぜない。最後のページの終わりにボタンだけ置く
+  if(partIdx===parts.length-1 && cur.notes && cur.notes.trim()){
+    const box=document.createElement("div");
+    box.className="jpnote";
+    const btn=document.createElement("button");
+    btn.id="btnNotes"; btn.type="button"; btn.textContent="Japanese Notes";
+    btn.onclick=()=>openNotes();
+    const sub=document.createElement("span");
+    sub.className="sub"; sub.textContent="日本語の解説";
+    box.appendChild(btn); box.appendChild(sub);
+    page.appendChild(box);
+  }
   hideStyleBar();
   $("#pos").textContent = (partIdx+1)+" / "+parts.length;
   $("#prev").disabled = partIdx===0;
@@ -1370,6 +1414,31 @@ function drawPart(toTop=true){
   $("#rbar").style.width=(prog*100)+"%";
   $("#rScroll").scrollTop=0;
   saveProgress(prog);
+}
+/* 日本語の解説を開く。本文（#page）には一切入れないので、
+   読み上げも語数も装飾の番号も、解説のぶんだけずれることがない。 */
+function openNotes(){
+  if(!cur || !cur.notes) return;
+  const box=$("#notesBody"); box.innerHTML="";
+  $("#notesHead").textContent = "Japanese Notes";
+  cur.notes.replace(/\r/g,"").split(/\n\s*\n+/).forEach(block=>{
+    const t=block.trim(); if(!t) return;
+    if(/^#{1,6}\s/.test(t)){                       // 行頭の ## は見出しにする
+      const h=document.createElement("h4");
+      h.textContent=t.replace(/^#{1,6}\s*/,"");
+      box.appendChild(h); return;
+    }
+    // 1 行ずつの語注（「英語 = 意味」や「英語（品詞）意味」）は罫線付きで並べる
+    t.split("\n").forEach(line=>{
+      const s=line.trim(); if(!s) return;
+      const el=document.createElement("p");
+      if(/^[A-Za-z][^\n]*(（[^）]+）.+| = )/.test(s)) el.dataset.kw="1";
+      el.textContent=s;
+      box.appendChild(el);
+    });
+  });
+  box.scrollTop=0;
+  openSheet("sheetNotes");
 }
 let saveTimer=null;
 function saveProgress(prog){
@@ -3530,6 +3599,7 @@ const SAMPLES = [
     text: "Chapter 1: The Cafe\n\nAll right, it's a little past 7:30 right now. I'm headed to a cafe. I usually try to get to a cafe by 7:30, but we're running a little bit late today.\n\nI've been getting up pretty early and i just need to get out of the house in the morning. If I don't, I just get really tired just being in my apartment. So, recently been hitting up cafes.\n\nIt's just nice to have like a little commute. Pretty busy day today. So, I'm going to try to sneak in a few hours of work right now. I am excited for this coffee.\n\nChapter 2: The Javits Center\n\nAll right, I am headed to the Javits Center right now because there is a convention going on there. It's a textile convention for like clothing, fabrics, and all sorts of fabrics.\n\nMy friend Vivek is there right now and he has an extra pass and that's a good thing because I honestly didn't know that this was happening today, but he texted me and he was like, \"You should come through.\"\n\nYou just never know what you can find at these conventions. Sometimes it's a complete bust. Sometimes you find your next supplier.\n\nAnd yeah, I've been to a handful over the years. Gone to Vegas for some. A lot of them are here in New York. They're pretty useful. So going to go right now.",
     bold: {} },
   { id:"sample-broken-clock", title:"The Broken Clock", genre:"fantasy", at:Date.parse("2026-12-06T00:00:00Z"),
+    notes: "## ① 分詞の形容詞的用法（13）\n\ntired / broken / sleeping under the desk / spilled / talking / written in English / shining / filled with clocks / Ticking / wearing a red hat / hidden in his hat / sleeping / frozen\n\n## ② 独立不定詞（8）\n\nTo be honest / To tell the truth / Strange to say / Needless to say / To begin with / so to speak / To make matters worse / To be sure\n\n## ③ too + adj + to V（4）\n\ntoo old to fix / too long to read / too sad to work / too small to dance in\n\n## ④ adj + enough to V（3）\n\nsurprised enough to drop / brave enough to open / happy enough to dance\n\n## ⑤ 疑問詞＋不定詞（6）\n\nwhat to do / where to go / when to wind / which hole to use / who to ask / what to say",
     text: "Chapter 1\n\nTom was a tired office worker.\n\nOne morning, he found a broken clock on his desk.\n\nTo be honest, he didn't know what to do with it.\n\nThe clock was too old to fix.\n\nA cat sleeping under the desk opened one eye.\n\n\"To tell the truth, that clock is mine,\" said the cat.\n\nTom was surprised enough to drop his coffee.\n\nThe spilled coffee ran across the floor.\n\n\"Strange to say, you are a talking cat,\" Tom said.\n\n\"Needless to say, I am a smart cat,\" the cat answered.\n\nChapter 2\n\nThe cat had a small bag.\n\nIn the bag, there was a letter written in English.\n\nThe letter was too long to read in one minute.\n\n\"To begin with, tell me where to go,\" Tom said.\n\nThe cat pointed at a shining door in the wall.\n\nTom was brave enough to open it.\n\nBehind the door, there was a room filled with clocks.\n\nTicking clocks covered every wall.\n\nAn old man wearing a red hat sat in the middle.\n\n\"I am, so to speak, the doctor of clocks,\" the old man said.\n\nTom showed him the broken clock.\n\n\"Hmm. This clock is too sad to work,\" the old man said.\n\n\"Sad? A clock?\" Tom said.\n\n\"Yes. Nobody knows when to wind it.\"\n\nChapter 3\n\nThe old man gave Tom a key hidden in his hat.\n\nThe clock had three holes.\n\nTom didn't know which hole to use.\n\nTo make matters worse, the cat fell asleep.\n\nTom didn't know who to ask.\n\nThen the sleeping cat said, \"The middle one.\"\n\nTom turned the key. The frozen hands moved again.\n\n\"To be sure, it is a happy clock now,\" the old man said.\n\nTom was happy enough to dance.\n\nBut the room was too small to dance in.\n\nStrange to say, his dance broke three more clocks.\n\nTom looked at the broken clocks.\n\nHe didn't know what to say.",
     bold: {"0":[[10,15]],"1":[[24,30]],"2":[[0,12],[29,39]],"3":[[14,28]],"4":[[6,29]],"5":[[1,18]],"6":[[8,32]],"7":[[4,11]],"8":[[1,15],[27,34]],"9":[[1,16]],"11":[[31,49]],"12":[[15,31]],"13":[[1,14],[24,35]],"14":[[21,28]],"15":[[8,28]],"16":[[34,52]],"17":[[0,7]],"18":[[11,28]],"19":[[7,18]],"20":[[19,25]],"21":[[20,35]],"23":[[19,31]],"24":[[27,44]],"26":[[16,33]],"27":[[0,21]],"28":[[16,26]],"29":[[9,17]],"30":[[24,30]],"31":[[1,11]],"32":[[8,29]],"33":[[17,38]],"34":[[0,14]],"35":[[18,24]],"36":[[15,26]]} }
 ];
@@ -3559,6 +3629,7 @@ async function addSamples(all){
     const marks={};
     for(const gi in s.bold) marks[gi]=s.bold[gi].map(([a,b])=>({s:a,e:b,bg:null,bold:1,fg:null}));
     const b={ id:s.id, title:s.title, author:s.author||"", genre:s.genre, color:null, text:s.text,
+              notes:s.notes||"",
               words:words(s.text), marks:marks, theme:null,
               created:s.at, lastRead:0, progress:0, part:0, updated:s.at };
     await DB.put(b); out.push(b);
@@ -3571,6 +3642,20 @@ async function addSamples(all){
 const SAMPLE_FIX = [
   { id:"sample-as-winter-approaches", old:"1. THE DAYLIGHT HOURS", at:Date.parse("2026-11-21T06:00:00Z") }
 ];
+/* 収録本の日本語の解説をあとから入れる。本文・装飾・読んだ位置には触れない。
+   すでに入っていれば何もしないので、二度書きにならない。
+   updated は動かさない（どの端末でも同じものが入るので、同期で運ぶ必要がない）。 */
+async function noteSamples(all){
+  const out=[];
+  for(const s of SAMPLES){
+    if(!s.notes) continue;
+    const b=all.find(r=>r.id===s.id && !r.deleted);
+    if(!b || (b.notes && b.notes.trim())) continue;
+    b.notes=s.notes;
+    await DB.put(b); out.push(b.id);
+  }
+  return out;
+}
 async function fixSamples(all){
   const out=[];
   for(const f of SAMPLE_FIX){
@@ -3595,6 +3680,7 @@ async function fixSamples(all){
     books.push(...await addSamples(all));          // はじめから入っている本
     await appendToSamples(all);                    // あとから足した分を末尾に追記
     await fixSamples(all);                         // 作り直した収録本を入れ替える
+    await noteSamples(all);                        // 日本語の解説をあとから入れる
   }catch(e){
     books=[]; toast("保存領域を開けませんでした");
   }
