@@ -745,7 +745,7 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 
 <script>
 "use strict";
-const APP_VER = "2026-11-22 AI の音声を足した";   // どの版が動いているか確かめるための表示
+const APP_VER = "2026-12-06 イヤホンが切れるのを直した";   // どの版が動いているか確かめるための表示
 
 /* ============ ジャンル定義 ============ */
 const GENRES = [
@@ -1882,6 +1882,8 @@ const AIV = (()=>{
   return {
     supported: ()=>can,
     ready, active,
+    /** 読み上げの側が「同じ文か」を見るための鍵。clip() と同じ作り方にする */
+    key: t=>keyOf(tidy(t).slice(0,MAX)),
     on: ()=>onFlag,
     setOn(v){ onFlag = !!v; LS.set("aiOn", onFlag?"1":"0"); return onFlag; },
     conf: ()=>({url:url(), room:room()}),
@@ -1964,42 +1966,117 @@ const TTS = (()=>{
   let mo = null, moT = null, lastSelf = 0, emptyRuns = 0;
 
   /* ---- AI の音声（AIV が作った mp3 を <audio> で鳴らす） ----
-     端末の読み上げと二者択一。AI 側が音を作れなければ、その文だけ端末の声に戻す。 */
-  let aud = null, audURL = "", audPrimed = false;
+     端末の読み上げと二者択一。AI 側が音を作れなければ、その文だけ端末の声に戻す。
+
+     <audio> は 2 つ使い、交互に鳴らす。src を入れ替えると、その要素はいったん
+     空になり（emptied）、そのあいだ OS の音の出口が閉じる。1 つで回すと文のたびに
+     閉じることになり、Bluetooth のイヤホンはそれが続くとつながりを切ってしまう。
+     2 つあれば、鳴っている側は最後まで触らずに済み、次の文は裏で積んでおけるので、
+     出口を開けたまま文から文へ渡せる。 */
+  const AUD = [null, null], AUD_URL = ["",""], AUD_KEY = ["",""];
+  let audAt = 0, audPrimed = false;
   const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=";
   function aiOn(){ try{ return typeof AIV!=="undefined" && AIV.active(); }catch(e){ return false; } }
-  function audio(){
-    if(aud) return aud;
+  function au(k){
+    if(AUD[k]) return AUD[k];
     try{
-      aud = new Audio();
-      aud.preload = "auto";
-      aud.setAttribute("playsinline","");   // iOS で全画面にしない
-      aud.id = "ttsAudio";
-      aud.style.display = "none";
+      const a = new Audio();
+      a.preload = "auto";
+      a.setAttribute("playsinline","");    // iOS で全画面にしない
+      a.id = "ttsAudio" + k;
+      a.style.display = "none";
       // 画面に付けておく。外したままだと、端末によっては裏に回ったときに止められる
-      if(document.body) document.body.appendChild(aud);
-    }catch(e){ aud = null; }
-    return aud;
+      if(document.body) document.body.appendChild(a);
+      AUD[k] = a;
+    }catch(e){ AUD[k] = null; }
+    return AUD[k];
+  }
+  function audNow(){ return AUD[audAt]; }
+  function hasSrc(a){ return !!(a && a.getAttribute("src")); }
+  /** k 番目に音を積む。もう積んであれば触らない（触ると出口が閉じるため） */
+  function setClip(k, blob, key){
+    const a = au(k); if(!a) return null;
+    if(AUD_KEY[k] === key && hasSrc(a)) return a;
+    let url = "";
+    try{ url = URL.createObjectURL(blob); }catch(e){ return null; }
+    const old = AUD_URL[k];
+    AUD_URL[k] = url; AUD_KEY[k] = key;
+    try{ a.src = url; }catch(e){ return null; }
+    if(old){ try{ URL.revokeObjectURL(old); }catch(e){} }
+    return a;
+  }
+  function freeClip(k){
+    const a = AUD[k];
+    if(a){
+      try{ a.onended = a.onerror = a.ontimeupdate = null; }catch(e){}
+      try{ a.pause(); }catch(e){}
+      try{ a.removeAttribute("src"); a.load(); }catch(e){}
+    }
+    if(AUD_URL[k]){ try{ URL.revokeObjectURL(AUD_URL[k]); }catch(e){} }
+    AUD_URL[k] = ""; AUD_KEY[k] = "";
   }
   /* タップの中で一度鳴らしておく（iOS の解錠）。無音なので聞こえない */
   function warmAudio(){
-    const a = audio();
-    if(!a || audPrimed) return;
+    if(!aiOn() || audPrimed) return;    // 端末の声だけで使う人には要素を作らない
     audPrimed = true;
-    try{
-      a.muted = true; a.src = SILENT;
-      const p = a.play();
-      const un = ()=>{ try{ a.muted = false; }catch(e){} };
-      if(p && p.then) p.then(un, un); else un();
-    }catch(e){ try{ a.muted = false; }catch(e2){} }
+    [0,1].forEach(k=>{
+      const a = au(k); if(!a) return;
+      try{
+        a.muted = true; a.src = SILENT;
+        const p = a.play();
+        const un = ()=>{ try{ a.muted = false; }catch(e){} };
+        if(p && p.then) p.then(un, un); else un();
+      }catch(e){ try{ a.muted = false; }catch(e2){} }
+    });
   }
-  function audPlaying(){ return !!(aud && aud.src && !aud.paused && !aud.ended); }
+  function audPlaying(){ const a = audNow(); return !!(hasSrc(a) && !a.paused && !a.ended); }
+  /* 文と文のあいだで呼ぶもの。**音を手放さない**。
+     src を外して load() すると、そのたびに OS の音の出口が閉じる。
+     Bluetooth のイヤホンは、それを何度も繰り返されるとつながりを切ってしまう。 */
+  function quietAudio(){
+    [0,1].forEach(k=>{
+      const a = AUD[k]; if(!a) return;
+      try{ a.onended = a.onerror = a.ontimeupdate = null; }catch(e){}
+      try{ a.pause(); }catch(e){}
+    });
+  }
+  /* 読み上げをやめるときだけ呼ぶもの。ここで初めて音を手放す */
   function stopAudio(){
-    const a = aud; if(!a) return;
-    try{ a.onended = a.onerror = a.ontimeupdate = null; }catch(e){}
-    try{ a.pause(); }catch(e){}
-    try{ a.removeAttribute("src"); a.load(); }catch(e){}
-    if(audURL){ try{ URL.revokeObjectURL(audURL); }catch(e){} audURL = ""; }
+    quietAudio();
+    freeClip(0); freeClip(1);
+    audAt = 0;
+  }
+
+  /* ---- ロック画面とイヤホンのボタン（Media Session） ----
+     これが無いと、OS から見て「音を鳴らしているアプリ」として扱われない。
+     扱われないと、画面を消したときに音の出口（Bluetooth を含む）を手放されやすい。 */
+  const MSES = (typeof navigator!=="undefined" && navigator.mediaSession) || null;
+  let msWired = false, msPart = -1;
+  function msMeta(){
+    if(!MSES || typeof MediaMetadata==="undefined") return;
+    let title="BOOKSHELF", artist="", album="";
+    try{
+      if(typeof cur!=="undefined" && cur){ title = cur.title || title; artist = cur.author || ""; }
+      const p = (typeof parts!=="undefined" && parts && parts[partNow()]) || null;
+      album = (p && p.title) || "";
+    }catch(e){}
+    try{ MSES.metadata = new MediaMetadata({title:title, artist:artist, album:album}); }catch(e){}
+  }
+  function msState(){
+    try{
+      if(!MSES) return;
+      MSES.playbackState = mode==="playing" ? "playing" : mode==="paused" ? "paused" : "none";
+    }catch(e){}
+  }
+  function msWire(){
+    if(!MSES || msWired) return;
+    msWired = true;
+    const set = (k,fn)=>{ try{ MSES.setActionHandler(k, fn); }catch(e){} };
+    set("play",          ()=>{ if(mode==="paused") resume(); else play({keep:true}); });
+    set("pause",         ()=>{ pause(); });
+    set("stop",          ()=>{ stop(); });
+    set("previoustrack", ()=>{ jump(-1); });
+    set("nexttrack",     ()=>{ jump(1); });
   }
   /* 次の文をあらかじめ作っておく。押してから鳴るまでの間をなくすため */
   function prefetch(i){
@@ -2045,6 +2122,7 @@ const TTS = (()=>{
     }catch(e){}
   }
   function emitState(){
+    msState();
     wakeSync();
     emit("state",{
       state:mode, playing:mode==="playing", paused:mode==="paused",
@@ -2155,7 +2233,7 @@ const TTS = (()=>{
     // AI の音声は鳴っている最中でも速さを変えられる。刻み方は変えない
     // （変えると文の切れ目が動き、しまってある音が使えなくなるため）
     if(aiOn()){
-      if(aud){ try{ aud.playbackRate = rate; }catch(e){} }
+      [0,1].forEach(k=>{ if(AUD[k]){ try{ AUD[k].playbackRate = rate; }catch(e){} } });
       emitState();
       return rate;
     }
@@ -2382,24 +2460,32 @@ const TTS = (()=>{
   }
   /* AI の音声。作れなければ、その文だけ端末の声に戻す（鳴らないよりは鳴らす） */
   function speakAudio(i, my){
-    const it = queue[i], a = audio();
-    if(!it || !a){ speakSS(i, my); return; }
-    stopAudio();
+    const it = queue[i];
+    if(!it || !au(0) || !au(1)){ speakSS(i, my); return; }
     spokeAt = aliveAt = Date.now(); startedOK = false;
+    if(partNow() !== msPart){ msPart = partNow(); msMeta(); }
     emit("sentence", info(i));   // 音が届く前に、読む文の印だけ先に出す
     emitState();
     prefetch(i + 1);
+    const key = AIV.key(it.text);
     AIV.clip(it.text).then(blob=>{
       if(my!==token || mode!=="playing" || wantPause) return;
       if(!blob){ speakSS(i, my); return; }
-      let src = "";
-      try{ src = URL.createObjectURL(blob); }catch(e){ speakSS(i, my); return; }
-      audURL = src;
+      // すでに積んである方があればそれを使う。無ければ、いま鳴っていない方へ積む
+      const k = (AUD_KEY[0]===key && hasSrc(AUD[0])) ? 0
+              : (AUD_KEY[1]===key && hasSrc(AUD[1])) ? 1
+              : (audAt ^ 1);
+      const a = setClip(k, blob, key);
+      if(!a){ speakSS(i, my); return; }
+      const prev = (k !== audAt) ? AUD[audAt] : null;
+      audAt = k;
+      if(prev){ try{ prev.onended = prev.onerror = prev.ontimeupdate = null; }catch(e){} }
       a.onended     = ()=>{ if(my===token) done(my); };
       a.ontimeupdate= ()=>{ if(my===token){ startedOK = true; aliveAt = Date.now(); } };
       a.onerror     = ()=>{ if(my===token && mode==="playing" && !wantPause) speakSS(i, my); };
       try{
-        a.src = src;
+        a.muted = false;                // 解錠のために消していることがある
+        a.currentTime = 0;
         a.playbackRate = rate;
         if("preservesPitch" in a)       a.preservesPitch = true;        // 遅くしても低くならない
         if("webkitPreservesPitch" in a) a.webkitPreservesPitch = true;
@@ -2412,16 +2498,33 @@ const TTS = (()=>{
             message:"音が出ませんでした。本体の消音スイッチと音量を確かめて、もう一度 再生を押してください。"});
         });
       }catch(e){ speakSS(i, my); return; }
+      // 前の方は、新しい方が鳴り出してから止める。先に止めると、そこで出口が空く
+      if(prev) setTimeout(()=>{ if(my===token){ try{ prev.pause(); prev.currentTime = 0; }catch(e){} } }, 150);
       watchAudio(my);
+      preload(i + 1);               // 次の文を、鳴っていない方へ積んでおく
       prefetch(i + 2);
     }, ()=>{ if(my===token) speakSS(i, my); });
+  }
+  /* 次の文を、いま鳴っていない方の <audio> に積む。
+     こうしておくと、文が変わるときに鳴っている方を触らずに切り替えられる。 */
+  function preload(i){
+    if(!aiOn()) return;
+    const it = queue[i];
+    if(!it || !it.text) return;
+    const k = audAt ^ 1, key = AIV.key(it.text);
+    if(AUD_KEY[k] === key) return;
+    AIV.clip(it.text).then(b=>{
+      if(!b || !aiOn()) return;
+      if(k === audAt) return;        // そのあいだに鳴る側が入れ替わっていたら触らない
+      setClip(k, b, key);
+    }, ()=>{});
   }
   /* 鳴り終わり・固まりを時計でも見張る（ended が来ない端末があるため） */
   function watchAudio(my){
     clearInterval(tPoll);
     tPoll = setInterval(()=>{
       if(my!==token || mode!=="playing" || wantPause) return;
-      const a = aud; if(!a) return;
+      const a = audNow(); if(!a) return;
       if(a.ended){ clearInterval(tPoll); done(my); return; }
       if(!a.paused) aliveAt = Date.now();
       if(Date.now() - aliveAt > 15000){            // 固まった。次の文へ送る
@@ -2436,7 +2539,7 @@ const TTS = (()=>{
       emit("error", {code:"noapi", message:"この端末では読み上げが使えません"});
       return;
     }
-    stopAudio();
+    quietAudio();
     qi = i;
     const it = queue[i];
     if(!it){ finishPart(); return; }
@@ -2621,6 +2724,7 @@ const TTS = (()=>{
     opt = opt || {};
     if(!SS && !aiOn()){ emit("error",{code:"noapi", message:"この端末では読み上げが使えません"}); return false; }
     warmAudio();
+    msWire(); msPart = -1; msMeta();
     if(mode==="paused" && opt.index==null && opt.gi==null && opt.el==null){ return resume(); }
     wantPause = softPause = needRestart = hidPause = false;
     emptyRuns = 0;
@@ -2652,7 +2756,7 @@ const TTS = (()=>{
     wantPause = true; mode = "paused";
     clearTimers();
     // AI の音声は <audio> なので、iOS でもその場で止まる（言い直しは要らない）
-    if(audPlaying()){ try{ aud.pause(); }catch(e){} emitState(); return true; }
+    if(audPlaying()){ try{ audNow().pause(); }catch(e){} emitState(); return true; }
     if(IOS){
       // iOS の pause() は効かないことが多い。止めて、いまの文の頭から言い直す方式にする
       softPause = true;
@@ -2672,9 +2776,10 @@ const TTS = (()=>{
   function resume(){
     if(mode!=="paused") return false;
     // 途中まで鳴っている AI の音声があれば、その続きから
-    if(aud && aud.src && !aud.ended && !needRestart && !softPause && aud.currentTime > 0){
+    const ar = audNow();
+    if(hasSrc(ar) && !ar.ended && !needRestart && !softPause && ar.currentTime > 0){
       wantPause = false; mode = "playing"; emitState();
-      try{ const p = aud.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
+      try{ const p = ar.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
       aliveAt = Date.now();
       watchAudio(token);
       return true;
@@ -2737,8 +2842,10 @@ const TTS = (()=>{
   if(typeof document!=="undefined"){
     document.addEventListener("visibilitychange", ()=>{
       if(document.hidden){
-        // iOS は裏に回ると読み上げが壊れて、戻っても鳴らなくなる。先に止めておく
-        if(CFG.pauseOnHide && mode==="playing"){ hidPause = true; pause(); needRestart = true; }
+        // iOS は裏に回ると「端末の読み上げ」が壊れて、戻っても鳴らなくなるので先に止める。
+        // AI の音声は <audio> なので裏でもそのまま鳴り続ける。ここで止めてしまうと
+        // 音の出口が閉じ、Bluetooth のイヤホンがつながりを切ってしまうため、止めない。
+        if(CFG.pauseOnHide && !aiOn() && mode==="playing"){ hidPause = true; pause(); needRestart = true; }
       }else{
         if(hidPause && mode==="paused"){
           hidPause = false;
