@@ -38,6 +38,10 @@
   --display:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;
   --ui:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  /* 本文の書体。送ってもらった録画はゴシック体（iPhone の標準の字）だったので、
+     それに合わせる。飾り文字の 1 文字だけは録画どおり明朝（--serif）のまま */
+  --body:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,
+         "Hiragino Sans","Noto Sans JP",Arial,system-ui,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
 
   --safe-t:env(safe-area-inset-top,0px);
@@ -266,7 +270,7 @@ button{background:none;border:0;cursor:pointer}
   white-space:nowrap;text-overflow:ellipsis;max-width:52vw}
 .page{
   padding:24px 22px calc(150px + var(--safe-b));max-width:760px;margin:0 auto;width:100%;
-  font-family:var(--serif);
+  font-family:var(--body);   /* 録画に合わせてゴシック体 */
   font-size:var(--fs,19px);line-height:var(--lh,1.85);
 }
 /* 章の見出し。「Chapter 1」と題を分けて中央に置く */
@@ -284,24 +288,56 @@ button{background:none;border:0;cursor:pointer}
 .page p[data-kw]{text-align:left;hyphens:none}
 /* 章のはじめの 1 文字を大きく落とす */
 .page p[data-drop="1"]::first-letter{
-  float:left;font-size:3.05em;line-height:.8;font-weight:700;
-  padding:.04em .07em 0 0;
+  float:left;font-family:var(--serif);   /* 録画も、本文はゴシックで 1 文字だけ明朝 */
+  font-size:3.25em;line-height:.82;font-weight:600;
+  padding:.03em .08em 0 0;
 }
+/* ---------- 下のバー（録画に合わせた） ----------
+   ［残り時間］［Read｜Listen］［紙］［文字］の 4 つ。
+   録画は白い紙に黒い錠剤なので、こちらも「文字の色の錠剤に、紙の色の字」にする。
+   紙を黒くしている人は自然に白い錠剤になる。 */
 .foot{
-  position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + var(--safe-b));
+  position:fixed;left:0;right:0;bottom:0;padding:11px 14px calc(13px + var(--safe-b));
   background:linear-gradient(to top,var(--rb,#12131A) 62%,transparent);
-  display:flex;align-items:center;gap:10px;
+  display:flex;align-items:center;gap:7px;
   /* 上の方は透けていて本文に見えるので、指は素通しにする。
      そうしないと、文字だと思って触った所がバーで、スクロールできない */
   pointer-events:none;
 }
-.foot .nav{pointer-events:auto}
-.foot .nav{
-  flex:0 0 auto;padding:13px 18px;border-radius:14px;background:rgba(128,128,128,.18);
-  font-weight:800;font-size:15px;
+.foot > *{
+  pointer-events:auto;height:40px;flex:0 0 auto;
+  background:color-mix(in srgb,var(--rt,#F2F3F7) 87%,var(--rb,#12131A));
+  color:var(--rb,#12131A);
 }
-.foot .nav[disabled]{opacity:.3}
-.foot .pos{flex:1;text-align:center;font-family:var(--mono);font-size:11.5px;opacity:.7}
+.fpill{
+  display:flex;align-items:center;gap:6px;padding:0 13px 0 11px;border-radius:999px;
+}
+.fpill .fic{width:15px;height:15px;opacity:.82}
+.fpill b{font-family:var(--mono);font-size:12.5px;font-weight:700;letter-spacing:.01em}
+.foot .fic{fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+
+.seg{display:flex;align-items:center;padding:3px;border-radius:999px;flex:1 1 auto;max-width:168px}
+.seg button{
+  flex:1;height:34px;border-radius:999px;padding:0 4px;background:none;color:inherit;
+  font-size:13.5px;font-weight:700;opacity:.62;
+}
+/* 選ばれている方だけ、紙の色の錠剤をかぶせる */
+.seg #segRead{background:var(--rb,#12131A);color:var(--rt,#F2F3F7);opacity:1}
+body[data-speak="1"] .seg #segRead{background:none;color:inherit;opacity:.62}
+body[data-speak="1"] .seg #btnSpeak{background:var(--rb,#12131A);color:var(--rt,#F2F3F7);opacity:1}
+
+.frd{width:40px;border-radius:999px;display:grid;place-items:center;padding:0}
+.frd .fic{width:19px;height:19px}
+.frd.tt{font-family:var(--display);font-size:15px;font-weight:800;letter-spacing:-.02em}
+.foot > *:active{transform:scale(.95)}
+.foot > *[hidden]{display:none}   /* .seg の display:flex に負けないように */
+/* 読み上げ中は、読み上げバーが下をふさぐので、その上に乗せる。
+   Read に戻る口を残しておきたいため（高さは JS が --spkh に入れる） */
+body[data-speak="1"] .foot{bottom:var(--spkh,194px);background:none}
+
+/* いま何ページめか。上のバーの右に小さく置く */
+.rpos{font-family:var(--mono);font-size:11.5px;opacity:.65;white-space:nowrap;padding-left:2px}
 .rprog{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(128,128,128,.2);pointer-events:none}
 .rprog i{display:block;height:100%;background:var(--ch,var(--c,#FF7A18))}
 
@@ -462,9 +498,9 @@ button{background:none;border:0;cursor:pointer}
 }
 .spkstop:active{transform:scale(.96)}
 
-/* 読み上げ中だけ、下の場所を .foot から読み上げバーに明け渡す */
-body[data-speak="1"] .foot{display:none}
-body[data-speak="1"] .page{padding-bottom:calc(206px + var(--safe-b))}
+/* 読み上げ中の下のバーの位置は 337 行で上げている */
+/* 読み上げ中も、Read に戻る口を残すので下のバーは消さない（位置は上で上げている） */
+body[data-speak="1"] .page{padding-bottom:calc(206px + 58px + var(--safe-b))}
 /* 装飾バーが出ているあいだは、最後の行もバーの上まで送れるようにする */
 body[data-mark="1"] .page{padding-bottom:calc(300px + var(--safe-b))}
 body[data-speak="1"] .toast{bottom:calc(160px + var(--safe-b))}
@@ -530,7 +566,7 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 }
 .themes button:active{transform:scale(.94)}
 .themes button[data-on="1"]{border-color:var(--g-business)}
-.themes .ta{font-family:var(--serif);font-size:15px;font-weight:700}
+.themes .ta{font-family:var(--body);font-size:15px;font-weight:700}
 .themes .tn{font-size:9px;opacity:.72;font-weight:700}
 .toclist{max-height:52vh;overflow-y:auto;margin:0 -4px}
 .toclist button{
@@ -645,18 +681,32 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
     <span class="rtitle" id="rTitle"></span>
     <span class="spacer"></span>
     <button class="iconbtn" id="btnToc" aria-label="目次">☰</button>
-    <button class="iconbtn" id="btnAa" aria-label="表示設定">Aa</button>
+    <span class="rpos" id="pos"></span>
   </header>
   <div class="scroll" id="rScroll">
     <!-- lang="en" にしておくと、両端そろえのときに英語として自動で
          ハイフンを入れてくれる（語間の間延びが減る） -->
     <div class="page" id="page" lang="en"></div>
   </div>
+  <!-- 下のバーは録画どおり［残り時間］［Read｜Listen］［紙］［文字］の 4 つ。
+       ページ送りのボタンは置かない（横に払うか、左右の端を軽く叩くと動く）。
+       いま何ページめかは上のバーの右に出す。 -->
   <div class="foot">
-    <button class="nav" id="prev">‹ Prev</button>
-    <button class="nav play" id="btnSpeak" aria-label="読み上げを始める"><i class="ic sm"></i>Listen</button>
-    <span class="pos" id="pos"></span>
-    <button class="nav" id="next">Next ›</button>
+    <span class="fpill" id="rTime" aria-live="off">
+      <svg class="fic" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.6"/><path d="M12 7.3V12l3.1 1.9"/></svg>
+      <b id="rTimeT">--:--</b>
+    </span>
+    <div class="seg" id="rSeg" role="group" aria-label="読むか、聞くか">
+      <button id="segRead" aria-label="読む">Read</button>
+      <button id="btnSpeak" aria-label="読み上げを始める">Listen</button>
+    </div>
+    <button class="frd" id="btnPaper" aria-label="背景の紙を選ぶ">
+      <svg class="fic" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.3"/>
+        <path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg>
+    </button>
+    <button class="frd tt" id="btnType" aria-label="文字の大きさ">Tt</button>
   </div>
   <div class="rprog"><i id="rbar"></i></div>
 
@@ -837,7 +887,7 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 
 <script>
 "use strict";
-const APP_VER = "2027-01-01 棚をジャンル別の段にして、本文の組み方も整えた";   // どの版が動いているか確かめるための表示
+const APP_VER = "2027-01-01 下のバーと本文の書体を、送ってもらった録画に合わせた";   // どの版が動いているか確かめるための表示
 
 /* ============ ジャンル定義 ============ */
 const GENRES = [
@@ -1492,12 +1542,31 @@ function drawPart(toTop=true){
   }
   hideStyleBar();
   $("#pos").textContent = (partIdx+1)+" / "+parts.length;
-  $("#prev").disabled = partIdx===0;
-  $("#next").disabled = partIdx===parts.length-1;
   const prog=(partIdx+1)/parts.length;
   $("#rbar").style.width=(prog*100)+"%";
   $("#rScroll").scrollTop=0;
+  paintLeft();
   saveProgress(prog);
+}
+
+/* ---------- 下のバーの「残り時間」 ----------
+   いまのページの読み残し＋あとのページぶんを、1 分 160 語で見積もる。
+   ページをめくったときと、指でスクロールしたときに描き直す。 */
+const WPM = 160;
+function partWords(p){
+  if(p.__w==null) p.__w = (p.paras||[]).join(" ").split(/\s+/).filter(Boolean).length;
+  return p.__w;
+}
+function paintLeft(){
+  const el=$("#rTimeT"); if(!el) return;
+  if(!parts.length){ el.textContent="--:--"; return; }
+  const sc=$("#rScroll");
+  const room = sc ? Math.max(0, sc.scrollHeight - sc.clientHeight) : 0;
+  const done = room>0 ? Math.min(1, sc.scrollTop/room) : 0;       // いまのページの読んだ割合
+  let w = partWords(parts[partIdx]) * (1-done);
+  for(let i=partIdx+1;i<parts.length;i++) w += partWords(parts[i]);
+  const sec = Math.round(w/WPM*60);
+  el.textContent = Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
 }
 /* 日本語の解説を開く。本文（#page）には一切入れないので、
    読み上げも語数も装飾の番号も、解説のぶんだけずれることがない。 */
@@ -3201,10 +3270,50 @@ $("#fileIn").onchange=e=>{
 $("#q").addEventListener("input",e=>{query=e.target.value;renderList();});
 
 
-$("#prev").onclick=()=>move(-1);
-$("#next").onclick=()=>move(1);
 $("#btnToc").onclick=()=>{renderToc();openSheet("sheetToc");};
-$("#btnAa").onclick=()=>openSheet("sheetAa");
+/* 下のバーの［紙］と［文字］。どちらも同じ表示設定を開く（録画と同じ並び） */
+$("#btnPaper").onclick=()=>openSheet("sheetAa");
+$("#btnType").onclick =()=>openSheet("sheetAa");
+/* Read は読み上げをやめて本文に戻る。Listen は #btnSpeak が受け持つ */
+$("#segRead").onclick=()=>{ if(document.body.dataset.speak==="1") $("#spkStop").click(); };
+
+/* ---------- ページ送り ----------
+   録画の下のバーには送りボタンが無いので、横に払うか、
+   左右の端を軽く叩くとめくれるようにする。 */
+(function pageTurn(){
+  const sc=$("#rScroll"); if(!sc) return;
+  sc.addEventListener("scroll", ()=>{
+    if(paintLeft.t) return;
+    paintLeft.t=setTimeout(()=>{paintLeft.t=0;paintLeft();},160);
+  }, {passive:true});
+
+  let x0=0,y0=0,t0=0,multi=false;
+  sc.addEventListener("touchstart", e=>{
+    multi = e.touches.length>1;
+    x0=e.touches[0].clientX; y0=e.touches[0].clientY; t0=Date.now();
+  }, {passive:true});
+  sc.addEventListener("touchend", e=>{
+    if(multi || !e.changedTouches.length) return;
+    const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
+    const sel=document.getSelection();
+    if(sel && !sel.isCollapsed) return;                 // 文字を選んでいる最中は動かさない
+    // 横にはっきり払ったときだけ。縦のスクロールと取り違えない
+    if(Math.abs(dx)>58 && Math.abs(dx)>Math.abs(dy)*2.2 && Date.now()-t0<700){
+      move(dx<0?1:-1);
+      return;
+    }
+    // 端を軽く叩く。指がほとんど動いていないときだけ
+    if(Math.abs(dx)<9 && Math.abs(dy)<9 && Date.now()-t0<320){
+      const w=sc.clientWidth, x=e.changedTouches[0].clientX;
+      const r=sc.getBoundingClientRect(), y=e.changedTouches[0].clientY;
+      if(y < r.top+54 || y > r.bottom-96) return;       // 上下のバーの近くは避ける
+      if(document.body.dataset.speak==="1") return;     // 読み上げ中は文のタップが優先
+      if(e.target.closest && e.target.closest("button,a,.jpnote")) return;
+      if(x < w*0.18) move(-1);
+      else if(x > w*0.82) move(1);
+    }
+  }, {passive:true});
+})();
 $$("[data-fs]").forEach(b=>b.onclick=()=>{
   S.fs=Math.min(30,Math.max(14,S.fs+ (+b.dataset.fs)*1));
   localStorage.setItem("fs",S.fs); applyReaderStyle();
@@ -3479,6 +3588,9 @@ const SPEAK = (()=>{
   function open(on){
     document.body.dataset.speak = on?"1":"0";
     $("#speakBar").classList.toggle("on",on);
+    // 下のバー（Read｜Listen）を、読み上げバーのぶんだけ持ち上げる
+    document.documentElement.style.setProperty("--spkh",
+      on ? ($("#speakBar").offsetHeight+8)+"px" : "0px");
     if(!on){ clearMark(); $("#speakBar").dataset.play="0"; }
   }
   // 読んでいる文が画面から外れそうなときだけ動かす（自分でめくった直後に邪魔しない）
@@ -3589,7 +3701,9 @@ const SPEAK = (()=>{
   function start(){
     const st=TTS.status();
     // 端末の読み上げが無くても、AI の音声が使える端末なら入口は出す
-    if(!st.api && !AIV.supported()){ $("#btnSpeak").hidden=true; return; }
+    // 読み上げがまったく使えない端末では、Read｜Listen の切り替えごと隠す
+    // （Listen だけ消すと、Read が片側だけ残って形が崩れる）
+    if(!st.api && !AIV.supported()){ $("#rSeg").hidden=true; return; }
     TTS.config({wrapClass:"sp"});
     TTS.setGap(+(localStorage.getItem("ttsGap")||0.4));
     document.body.dataset.focus = focusOn?"1":"0";
