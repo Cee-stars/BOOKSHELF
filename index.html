@@ -124,89 +124,101 @@ button{background:none;border:0;cursor:pointer}
 #shelf .empty{color:var(--pdim)}
 #shelf .empty b{color:var(--ptext)}
 #shelf .ghost{background:rgba(20,21,26,.07);color:var(--ptext)}
-#shelf .cap b{color:var(--ptext)}
-#shelf .cap .a,#shelf .cap .m{color:var(--pdim)}
-#shelf .cap .go{background:var(--ptext);color:var(--paper)}
-#shelf .cap .more{background:rgba(20,21,26,.07);color:var(--pdim)}
+#shelf .fab{
+  left:50%;right:auto;transform:translateX(-50%);
+  background:var(--ptext);color:var(--paper);
+  height:50px;padding:0 28px;font-size:15.5px;letter-spacing:.01em;
+  box-shadow:0 10px 24px rgba(20,21,26,.26);
+}
+#shelf .fab:active{transform:translateX(-50%) scale(.96)}
 
-/* ---------- 棚：表紙を縦に送り、真ん中の 1 冊だけを大きく出す ----------
-   札を並べるのをやめ、表紙そのものを選ぶ形にした。送ると真ん中で止まり、
-   止まった 1 冊だけが原寸・不透明になる。ほかは小さく退いて脇役になる。
-   大きさは transform だけで変える。場所取りは変えないので、
-   どの冊が真ん中かの判定（中心どうしの距離）が送っている最中もぶれない。 */
+/* ---------- 棚：ジャンルごとの横並びを、縦に積む ----------
+   1 ジャンル＝1 枚の板。見出し（名前・冊数・送りボタン）の下に表紙を横に並べ、
+   表紙の下の方を色の棚板が横切る。棚板は動かず、表紙だけが横に送られる。 */
 .rack{
   flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  overscroll-behavior-y:contain;scroll-snap-type:y mandatory;
-  padding:0 16px calc(96px + var(--safe-b));
+  overscroll-behavior-y:contain;padding:0 14px calc(104px + var(--safe-b));
 }
-/* 1 冊目と最後の 1 冊も真ん中まで来られるように、上下に余白を足す */
-.rack::before,.rack::after{content:"";display:block;height:21vh}
-.rack .empty{transform:none;opacity:1}
-.bk{
-  scroll-snap-align:center;display:block;padding:7px 0;
-  transform:scale(.68);opacity:.40;
-  transition:transform .28s cubic-bezier(.22,.9,.3,1),opacity .28s;
+.hero{position:relative;padding:20px 4px 16px;text-align:center}
+.hero .kick{
+  display:block;font-size:11px;letter-spacing:.17em;text-transform:uppercase;
+  color:var(--pdim);font-weight:700;
 }
-.bk[data-on="1"]{transform:scale(1);opacity:1}
+.hero h2{
+  margin:5px 0 0;font-family:var(--display);font-size:33px;letter-spacing:.05em;
+  font-weight:800;color:var(--ptext);
+}
+.hero h2 .count{
+  display:block;margin-top:5px;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.09em;color:var(--pdim);font-weight:400;font-style:normal;
+}
+.hero #btnData{position:absolute;right:0;top:16px}   /* #btnData の relative より強くする */
+.hero .search{margin-top:15px}
+
+.grow{
+  position:relative;background:var(--pcard);border-radius:18px;
+  padding:13px 0 13px;margin-bottom:14px;
+  box-shadow:0 1px 2px rgba(20,21,26,.05),inset 0 0 0 1px rgba(20,21,26,.05);
+}
+.ghead{display:flex;align-items:center;gap:9px;padding:0 15px 11px}
+.ghead b{font-family:var(--display);font-size:15px;font-weight:800;color:var(--ptext)}
+.ghead .n{margin-left:auto;font-size:12px;color:var(--pdim)}
+.ghead .ar{display:flex;gap:1px}
+.ghead .ar button{
+  width:27px;height:27px;border-radius:999px;color:var(--pdim);
+  font-size:16px;line-height:1;display:grid;place-items:center;
+}
+.ghead .ar button:active{background:rgba(20,21,26,.07)}
+
+/* 棚板のぶんの場所を下に空ける。参考画像は板が表紙の下 1/3 を横切るが、
+   こちらの表紙は題字が下 1/3 にあるので、板は表紙のほぼ真下に置く。
+   少しだけ重ねて、本が板の上に立っているように見せる。 */
+.shelfrow{position:relative;padding-bottom:17px}
+.strip{
+  display:flex;gap:11px;overflow-x:auto;padding:0 15px;
+  scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.strip::-webkit-scrollbar{display:none}
+.bk{flex:0 0 auto;position:relative;width:104px;display:block;padding:0;background:none}
 .cv{
-  position:relative;width:min(49vw,218px);aspect-ratio:2/3;margin:0 auto;
-  border-radius:11px;overflow:hidden;background:#0b0c12;
-  box-shadow:0 16px 32px rgba(20,21,26,.22),0 3px 10px rgba(20,21,26,.14),
-             inset 0 0 0 1px rgba(20,21,26,.10);
+  display:block;            /* span なので、これが無いと高さが出ない */
+  position:relative;width:104px;aspect-ratio:2/3;border-radius:6px;overflow:hidden;
+  background:#0b0c12;box-shadow:0 7px 15px rgba(20,21,26,.26);
 }
 .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-/* 表紙がまだ無い本。ジャンル色の地に題字を置いて、1 冊として成り立たせる */
+/* 表紙がまだ無い本。ジャンル色の地に題名を置いて、1 冊として成り立たせる */
 .cv .fb{
-  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
-  padding:13% 10%;
+  position:absolute;inset:0;display:flex;align-items:flex-end;padding:11% 9%;
   background:linear-gradient(162deg,
     color-mix(in srgb,var(--c) 74%,#0b0c12) 0%,
     color-mix(in srgb,var(--c) 24%,#0b0c12) 58%,#0b0c12 100%);
 }
-.cv .fb b{font-family:var(--display);font-size:19px;line-height:1.18;color:#fff;font-weight:800}
-.cv .fb i{
-  margin-top:9px;font-style:normal;font-size:9.5px;letter-spacing:.16em;
-  text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:700;
+.cv .fb b{font-family:var(--display);font-size:11px;line-height:1.2;color:#fff;font-weight:800}
+/* 読んだところ。棚板より前に出す（棚板に隠れると分からなくなる） */
+.cv .pg{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.4);z-index:3}
+.cv .pg i{display:block;height:100%;background:#fff;opacity:.9}
+.bk .mr{
+  position:absolute;top:5px;right:5px;z-index:4;width:23px;height:23px;border-radius:999px;
+  background:rgba(10,11,16,.52);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;padding:0;
 }
-/* 表紙に自分の写真を敷くボタン。真ん中の1冊にだけ出す。
-   表紙そのものを見ている所に置くので、⋯ を開かなくても気づける */
-.cv .pick{
-  position:absolute;right:9px;bottom:12px;z-index:2;
-  width:34px;height:34px;border-radius:999px;padding:0;
-  background:rgba(10,11,16,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);
-  display:none;place-items:center;
-}
-.bk[data-on="1"] .cv .pick{display:grid}
-.cv .pick:active{transform:scale(.92)}
-.cv .pick svg{width:17px;height:17px;display:block}
-/* 読んだところ。表紙の下端に細く出す */
-.cv .pg{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.45)}
-.cv .pg i{display:block;height:100%;background:var(--c)}
-/* 栞（お気に入り） */
 .bk[data-fav="1"] .cv::after{
-  content:"";position:absolute;top:0;right:15px;width:15px;height:30px;
-  background:#D9C38A;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);
+  content:"";position:absolute;top:0;left:11px;z-index:3;width:11px;height:21px;
+  background:#D9C38A;clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%);
 }
-.cap{width:min(49vw,218px);margin:11px auto 0;text-align:center}
-.cap b{display:block;font-family:var(--display);font-size:15px;line-height:1.24;color:var(--text)}
-.cap .a{margin-top:3px;font-size:12.5px;color:var(--dim)}
-.cap .m{margin-top:7px;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;color:var(--dim)}
-/* 操作は、選ばれている 1 冊にだけ出す */
-.cap .row{
-  display:flex;gap:9px;justify-content:center;align-items:center;
-  margin-top:0;max-height:0;overflow:hidden;opacity:0;
-  transition:max-height .28s,opacity .2s,margin-top .28s;
+/* 棚板。表紙の下の方を横切る。両端に留め具を置いて、板らしく見せる */
+.board{
+  position:absolute;left:7px;right:7px;bottom:0;height:23px;border-radius:7px;z-index:2;
+  background:color-mix(in srgb,var(--c) 88%,#14151A);pointer-events:none;
+  box-shadow:0 5px 12px rgba(20,21,26,.18);
 }
-.bk[data-on="1"] .cap .row{margin-top:11px;max-height:60px;opacity:1}
-.cap .go{
-  padding:12px 20px;border-radius:999px;background:var(--text);color:#11131a;
-  font-weight:800;font-size:14px;white-space:nowrap;
+.board::before,.board::after{
+  content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;
+  border-radius:50%;background:rgba(255,255,255,.5);
+  box-shadow:inset 0 1px 1px rgba(0,0,0,.28);
 }
-.cap .more{
-  width:42px;height:42px;border-radius:999px;background:var(--ink-3);
-  color:var(--dim);font-size:17px;line-height:1;
-}
+.board::before{left:9px}
+.board::after{right:9px}
 
 .empty{padding:56px 24px;text-align:center;color:var(--dim);line-height:1.9}
 .empty b{display:block;font-family:var(--display);font-size:19px;color:var(--text);margin-bottom:10px}
@@ -257,11 +269,24 @@ button{background:none;border:0;cursor:pointer}
   font-family:var(--serif);
   font-size:var(--fs,19px);line-height:var(--lh,1.85);
 }
+/* 章の見出し。「Chapter 1」と題を分けて中央に置く */
 .page h2{
-  font-family:var(--display);font-size:15px;letter-spacing:.14em;font-weight:800;
-  color:var(--ch,var(--c,#FF7A18));margin:0 0 22px;text-transform:uppercase;
+  font-family:var(--display);font-weight:800;margin:0 0 26px;text-align:center;
+  font-size:21px;line-height:1.28;letter-spacing:0;text-transform:none;
+  color:var(--tx,inherit);
 }
-.page p{margin:0 0 1.15em;text-align:left;word-break:normal;overflow-wrap:break-word;hyphens:auto}
+.page h2 .kick{
+  display:block;margin-bottom:7px;font-size:12.5px;font-weight:700;font-style:normal;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ch,var(--c,#FF7A18));
+}
+.page p{margin:0 0 1.15em;text-align:justify;word-break:normal;overflow-wrap:break-word;hyphens:auto}
+/* 語注の行は両端そろえにしない（「英語 = 意味」が間延びするため） */
+.page p[data-kw]{text-align:left;hyphens:none}
+/* 章のはじめの 1 文字を大きく落とす */
+.page p[data-drop="1"]::first-letter{
+  float:left;font-size:3.05em;line-height:.8;font-weight:700;
+  padding:.04em .07em 0 0;
+}
 .foot{
   position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + var(--safe-b));
   background:linear-gradient(to top,var(--rb,#12131A) 62%,transparent);
@@ -561,18 +586,16 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 
 <!-- ============ 棚 ============ -->
 <section id="shelf" class="view on">
-  <header class="bar">
-    <h1>BOOKSHELF</h1>
-    <span class="count" id="count"></span>
-    <span class="spacer"></span>
-    <button class="iconbtn" id="btnData" aria-label="同期とバックアップ">⇅<i class="dot" id="syncDot" data-s="off"></i></button>
-  </header>
-  <div class="tools">
-    <input class="search" id="q" type="search" placeholder="Search by title or author">
+  <div class="rack" id="list">
+    <div class="hero">
+      <button class="iconbtn" id="btnData" aria-label="同期とバックアップ">⇅<i class="dot" id="syncDot" data-s="off"></i></button>
+      <span class="kick">My Favourite</span>
+      <h2>BOOKS<em class="count" id="count"></em></h2>
+      <input class="search" id="q" type="search" placeholder="Search by title or author">
+    </div>
+    <div id="rows"></div>
   </div>
-  <div class="chips" id="chips"></div>
-  <div class="rack" id="list"></div>
-  <button class="fab" id="btnAdd">＋ Add book</button>
+  <button class="fab" id="btnAdd">Add Books</button>
 </section>
 
 <!-- ============ 追加・編集 ============ -->
@@ -625,7 +648,9 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
     <button class="iconbtn" id="btnAa" aria-label="表示設定">Aa</button>
   </header>
   <div class="scroll" id="rScroll">
-    <div class="page" id="page"></div>
+    <!-- lang="en" にしておくと、両端そろえのときに英語として自動で
+         ハイフンを入れてくれる（語間の間延びが減る） -->
+    <div class="page" id="page" lang="en"></div>
   </div>
   <div class="foot">
     <button class="nav" id="prev">‹ Prev</button>
@@ -812,7 +837,7 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 
 <script>
 "use strict";
-const APP_VER = "2027-01-01 表紙に写真を選ぶボタンを出した";   // どの版が動いているか確かめるための表示
+const APP_VER = "2027-01-01 棚をジャンル別の段にして、本文の組み方も整えた";   // どの版が動いているか確かめるための表示
 
 /* ============ ジャンル定義 ============ */
 const GENRES = [
@@ -1040,14 +1065,13 @@ async function toggleFav(id){
   b.fav = b.fav ? 0 : 1;
   touch(b);                                  // 同期で新しい方を採れるように時刻を押す
   try{ await DB.put(b); }catch(e){ toast("保存できませんでした"); }
-  renderChips(); renderList();
+  renderList();
   SYNC.later();
   return !!b.fav;
 }
 
 /* ============ 状態 ============ */
 let books = [];
-let filter = "all";
 let query = "";
 let cur = null;      // 読書中の本
 let parts = [];      // 分割した本文
@@ -1132,7 +1156,7 @@ const HEAD2 = /^(chapter|part|prologue|epilogue)\b/i;
 function splitParts(text){
   const paras = (text||"").replace(/\r/g,"").split(/\n\s*\n+/)
     .map(s=>s.trim()).filter(Boolean);
-  if(!paras.length) return [{title:"本文",paras:["（本文がありません）"]}];
+  if(!paras.length) return [{title:"Empty",paras:["(This book has no text.)"]}];
 
   const heads = paras.filter(p=>p.length<70 && (HEAD.test(p)||HEAD2.test(p)));
   let out=[];
@@ -1141,7 +1165,7 @@ function splitParts(text){
     paras.forEach((p,i)=>{
       const isH = p.length<70 && (HEAD.test(p)||HEAD2.test(p));
       if(isH || !curP){
-        curP={title:isH?p:"はじめ",paras:[]};
+        curP={title:isH?p:"Opening",paras:[]};
         out.push(curP);
         if(isH) return;
       }
@@ -1167,33 +1191,14 @@ function splitParts(text){
       res.push({title:p.title?(seg>1?p.title+" ("+seg+")":p.title):"",paras:buf});
     }
   }
-  return res.map((p,i)=>({title:p.title||("パート "+(i+1)),paras:p.paras}));
+  return res.map((p,i)=>({title:p.title||("Part "+(i+1)),paras:p.paras}));
 }
 
 /* ============ 棚を描く ============ */
-function renderChips(){
-  const used = new Set(books.map(b=>b.genre));
-  const hasFav = books.some(b=>b.fav);
-  // 最後の1冊を外したとき、空の棚で固まらないように戻す
-  if(filter==="fav" && !hasFav) filter="all";
-  const el=$("#chips"); el.innerHTML="";
-  const mk=(id,name,c)=>{
-    const b=document.createElement("button");
-    b.className="chip"; b.textContent=name;
-    if(filter===id){b.dataset.on="1";b.style.background=c;b.style.borderColor=c;}
-    b.onclick=()=>{filter=id;renderChips();renderList();};
-    el.appendChild(b);
-  };
-  mk("all","All","#FF7A18");
-  if(hasFav) mk("fav","お気に入り","#D9C38A");   // 色はカードの栞と揃える
-  GENRES.filter(g=>used.has(g.id)).forEach(g=>mk(g.id,g.name,g.c));
-}
-
 function renderList(){
-  const el=$("#list"); el.innerHTML="";
+  const host=$("#rows"); if(!host) return;
+  host.innerHTML="";
   let arr=books.slice().sort((a,b)=>(b.lastRead||b.created)-(a.lastRead||a.created));
-  if(filter==="fav") arr=arr.filter(b=>b.fav);          // fav は真偽値として見る
-  else if(filter!=="all") arr=arr.filter(b=>b.genre===filter);
   if(query){
     const q=query.toLowerCase();
     arr=arr.filter(b=>(b.title+" "+(b.author||"")).toLowerCase().includes(q));
@@ -1202,86 +1207,81 @@ function renderList(){
 
   if(!arr.length){
     if(books.length){
-      el.innerHTML='<div class="empty"><b>No books found</b>Try a different search or genre.</div>';
+      host.innerHTML='<div class="empty"><b>No books found</b>Try a different search.</div>';
     }else{
       // 棚が空のときは、以前の本を引き継ぐ入口もここに出す
-      el.innerHTML='<div class="empty"><b>Your shelf is empty</b>'+
-        'Tap &#8220;＋ Add book&#8221; at the bottom right and paste a text.'+
+      host.innerHTML='<div class="empty"><b>Your shelf is empty</b>'+
+        'Tap &#8220;Add Books&#8221; at the bottom and paste a text.'+
         '<button class="ghost" id="emptyImport">Load books you used before</button></div>';
       $("#emptyImport").onclick=()=>openSheet("sheetData");
     }
     return;
   }
-  for(const b of arr){
-    const g=G[b.genre]||G.other;
-    const c=b.color||g.c;
-    const pct=Math.round((b.progress||0)*100);
-    const bk=document.createElement("div");
-    bk.className="bk"; bk.dataset.id=b.id; bk.style.setProperty("--c",c);
-    bk.innerHTML =
-      '<div class="cv"><div class="pg"><i style="width:'+pct+'%"></i></div></div>'+
-      '<div class="cap"><b></b><div class="a"></div><div class="m"></div>'+
-      '<div class="row"><button class="go">Start reading</button>'+
-      '<button class="more" aria-label="メニュー">⋯</button></div></div>';
-    const cvBox=bk.querySelector(".cv");
-    // 表紙。まだ無い本は、ジャンル色の地に題名を置いた表紙を作って出す
-    const cov=COVERS.get(b.id);
-    if(cov && cov.url){
-      const im=document.createElement("img");
-      im.alt=""; im.decoding="async"; im.loading="lazy";
-      im.style.objectPosition = cov.px+"% "+cov.py+"%";
-      im.src=cov.url;                      // URL は作り直さない。控えの文字列を貼るだけ
-      cvBox.insertBefore(im,cvBox.firstChild);
-    }else{
-      const fb=document.createElement("div");
-      fb.className="fb";
-      const t=document.createElement("b"); t.textContent=b.title;
-      const k=document.createElement("i"); k.textContent=g.name;
-      fb.appendChild(t); fb.appendChild(k);
-      cvBox.insertBefore(fb,cvBox.firstChild);
-    }
-    bk.querySelector(".cap b").textContent=b.title;
-    const au=bk.querySelector(".cap .a");
-    au.textContent=b.author||""; if(!b.author) au.style.display="none";
-    const wc=b.words||0;
-    bk.querySelector(".cap .m").textContent =
-      wc.toLocaleString()+" words · "+Math.max(1,Math.round(wc/150))+" min · "+pct+"%";
-    if(b.fav) bk.dataset.fav="1";
-    // 真ん中に無い本を押したら、まず真ん中へ寄せる。いきなり開かない
-    cvBox.onclick=()=>{ if(bk.dataset.on==="1") openBook(b.id); else centerBook(bk); };
-    const pick=document.createElement("button");
-    pick.className="pick"; pick.type="button";
-    pick.setAttribute("aria-label","表紙に写真を選ぶ");
-    pick.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9"'+
-      ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
-      '<path d="M3.2 8.6h3.1l1.4-2.3h8.6l1.4 2.3h3.1v10.8H3.2z"/>'+
-      '<circle cx="12" cy="13.9" r="3.5"/></svg>';
-    pick.onclick=e=>{ e.stopPropagation(); chooseCoverPhoto(b.id); };
-    cvBox.appendChild(pick);
-    bk.querySelector(".go").onclick=e=>{e.stopPropagation();openBook(b.id);};
-    bk.querySelector(".more").onclick=e=>{e.stopPropagation();openMore(b.id);};
-    el.appendChild(bk);
+
+  // 並び：お気に入り → ジャンル（GENRES の順）。中身のないジャンルは出さない
+  const groups=[];
+  const favs=arr.filter(b=>b.fav);
+  if(favs.length) groups.push({name:"Favourites", c:"#D9C38A", list:favs});
+  for(const g of GENRES){
+    const list=arr.filter(b=>b.genre===g.id);
+    if(list.length) groups.push({name:g.name, c:g.c, list:list});
   }
-  markCenter();
+  for(const grp of groups) host.appendChild(shelfRow(grp));
 }
-/* いま真ん中にある 1 冊に印を付ける。見た目はすべて CSS 側で付く。
-   場所取りは transform で変えていないので、送っている最中でも中心はずれない。 */
-function markCenter(){
-  const el=$("#list"); if(!el) return;
-  const box=el.getBoundingClientRect();
-  const mid=box.top+box.height/2;
-  let best=null, bd=Infinity;
-  el.querySelectorAll(".bk").forEach(n=>{
-    const r=n.getBoundingClientRect();
-    const d=Math.abs(r.top+r.height/2-mid);
-    if(d<bd){ bd=d; best=n; }
+
+/* ジャンル 1 つぶんの棚。見出し＋横に並ぶ表紙＋色の棚板 */
+function shelfRow(grp){
+  const row=document.createElement("section");
+  row.className="grow"; row.style.setProperty("--c",grp.c);
+  row.innerHTML=
+    '<div class="ghead"><b></b><span class="n"></span>'+
+    '<div class="ar"><button data-d="-1" aria-label="前へ">‹</button>'+
+    '<button data-d="1" aria-label="次へ">›</button></div></div>'+
+    '<div class="shelfrow"><div class="strip"></div><i class="board"></i></div>';
+  row.querySelector(".ghead b").textContent=grp.name;
+  row.querySelector(".ghead .n").textContent=
+    grp.list.length+(grp.list.length===1?" book":" books");
+  const strip=row.querySelector(".strip");
+  for(const b of grp.list) strip.appendChild(bookTile(b));
+  // 送りボタン。表紙 2 枚ぶんずつ動かす
+  row.querySelectorAll(".ar button").forEach(btn=>{
+    btn.onclick=()=>strip.scrollBy({left:(+btn.dataset.d)*230, behavior:"smooth"});
   });
-  el.querySelectorAll('.bk[data-on="1"]').forEach(n=>{ if(n!==best) n.removeAttribute("data-on"); });
-  if(best && best.dataset.on!=="1") best.dataset.on="1";
+  return row;
 }
-function centerBook(n){
-  try{ n.scrollIntoView({block:"center", behavior:"smooth"}); }
-  catch(e){ n.scrollIntoView(); }
+
+/* 表紙 1 枚。押すと開く。⋯ はその本の操作（編集・写真・削除など） */
+function bookTile(b){
+  const g=G[b.genre]||G.other;
+  const c=b.color||g.c;
+  const pct=Math.round((b.progress||0)*100);
+  const el=document.createElement("button");
+  el.className="bk"; el.type="button"; el.dataset.id=b.id;
+  el.style.setProperty("--c",c);
+  el.setAttribute("aria-label",b.title);
+  el.innerHTML='<span class="cv">'+(pct>0?'<i class="pg"><i style="width:'+pct+'%"></i></i>':'')+'</span>'+
+               '<span class="mr" role="button" aria-label="メニュー">⋯</span>';
+  const cv=el.querySelector(".cv");
+  const cov=COVERS.get(b.id);
+  if(cov && cov.url){
+    const im=document.createElement("img");
+    im.alt=""; im.decoding="async"; im.loading="lazy";
+    im.style.objectPosition=cov.px+"% "+cov.py+"%";
+    im.src=cov.url;                      // URL は作り直さない。控えの文字列を貼るだけ
+    cv.insertBefore(im,cv.firstChild);
+  }else{
+    const fb=document.createElement("span");
+    fb.className="fb";
+    const t=document.createElement("b"); t.textContent=b.title;
+    fb.appendChild(t);
+    cv.insertBefore(fb,cv.firstChild);
+  }
+  if(b.fav) el.dataset.fav="1";
+  el.onclick=e=>{
+    if(e.target.closest(".mr")){ e.stopPropagation(); openMore(b.id); return; }
+    openBook(b.id);
+  };
+  return el;
 }
 
 /* ============ 追加・編集 ============ */
@@ -1360,7 +1360,7 @@ async function saveBook(){
   };
   await DB.put(touch(b));
   books = books.filter(x=>x.id!==b.id); books.push(b);
-  renderChips(); renderList(); show("shelf");
+  renderList(); show("shelf");
   toast(editingId?"保存しました":"棚に入れました");
   SYNC.later();
 }
@@ -1452,14 +1452,29 @@ function drawPart(toTop=true){
   const p=parts[partIdx];
   const page=$("#page"); page.innerHTML="";
   const h=document.createElement("h2");
-  h.textContent = (parts.length===1 && /^パート/.test(p.title)) ? cur.title : p.title;
+  const head = (parts.length===1 && /^Part /.test(p.title)) ? cur.title : p.title;
+  // 「Chapter 1: 題」の形なら、章番号と題を分けて組む
+  const mh = /^([^:：]{1,26})[:：]\s*(\S.*)$/.exec(head);
+  if(mh){
+    const k=document.createElement("em"); k.className="kick"; k.textContent=mh[1];
+    const t=document.createElement("span"); t.textContent=mh[2];
+    h.appendChild(k); h.appendChild(t);
+  }else{
+    h.textContent = head;
+  }
   page.appendChild(h);
+  let dropped = false;
   p.paras.forEach((t,j)=>{
     const el=document.createElement("p");
     el.dataset.gi = (p.base||0)+j;
     // 語注の行。（品詞）のあとに意味が続くか、「英語 = 意味」の形のものだけ。
     // 「Word List（ターゲット語句）」のような見出しは拾わない
     if(/^[A-Za-z][^\n]*(（[^）]+）.+| = )/.test(t)) el.dataset.kw="1";
+    // 章のはじめの 1 文字だけ大きく落とす。落とすのは章の 1 段落目のときだけで、
+    // 短い行や語注の行では落とさない（途中の段落で急に大きくなると読みにくい）
+    if(j===0 && !dropped && !el.dataset.kw && /^[A-Za-z"'(]/.test(t) && t.length>=80){
+      el.dataset.drop="1"; dropped = true;
+    }
     paintPara(el,t);
     page.appendChild(el);
   });
@@ -1876,7 +1891,7 @@ const SYNC = (()=>{
       if(got){                        // 取り込んだものを画面へ
         books = ((await DB.all())||[]).filter(r=>!r.deleted);
         books.forEach(b=>{ if(b.words==null) b.words=words(b.text); });
-        renderChips(); renderList();
+        renderList();
         if(cur){ const f=books.find(b=>b.id===cur.id); if(f && f!==cur) cur=f; }
       }
       set("syncAt",String(Date.now()));
@@ -3148,7 +3163,7 @@ function download(name,text,type){
 /* ============ イベント ============ */
 $("#btnAdd").onclick=()=>openEditor(null);
 $("#editBack").onclick=()=>{show("shelf");applyReaderStyle();};
-$("#rBack").onclick=()=>{SPEAK.stop();hideStyleBar();show("shelf");renderChips();renderList();applyReaderStyle();SYNC.later();};
+$("#rBack").onclick=()=>{SPEAK.stop();hideStyleBar();show("shelf");renderList();applyReaderStyle();SYNC.later();};
 $("#btnSave").onclick=saveBook;
 $("#btnDelete").onclick=async()=>{
   if(!editingId) return;
@@ -3158,7 +3173,7 @@ $("#btnDelete").onclick=async()=>{
   DB.coverDel(editingId).catch(()=>{});     // 写真は同期しないので、ここで捨てる
   dropCoverURL(editingId);
   books=books.filter(b=>b.id!==editingId);
-  renderChips(); renderList(); show("shelf"); toast("削除しました");
+  renderList(); show("shelf"); toast("削除しました");
   SYNC.later();
 };
 $("#fText").addEventListener("input",updateStat);
@@ -3185,18 +3200,6 @@ $("#fileIn").onchange=e=>{
 };
 $("#q").addEventListener("input",e=>{query=e.target.value;renderList();});
 
-/* 送っている最中も真ん中の 1 冊を追う。1 フレームに 1 回までにして、
-   指の動きに引きずられて重くならないようにする */
-(()=>{
-  const rack=$("#list"); if(!rack) return;
-  let waiting=false;
-  const tick=()=>{ waiting=false; markCenter(); };
-  rack.addEventListener("scroll", ()=>{
-    if(waiting) return; waiting=true; requestAnimationFrame(tick);
-  }, {passive:true});
-  window.addEventListener("resize", ()=>{ markCenter(); });
-  window.addEventListener("orientationchange", ()=>{ setTimeout(markCenter,300); });
-})();
 
 $("#prev").onclick=()=>move(-1);
 $("#next").onclick=()=>move(1);
@@ -3429,7 +3432,7 @@ $("#jsonIn").onchange=e=>{
         await DB.put(b);
         books=books.filter(x=>x.id!==b.id); books.push(b);
       }
-      renderChips();renderList();closeSheets();toast(arr.length+"冊を読み込みました");
+      renderList();closeSheets();toast(arr.length+"冊を読み込みました");
       SYNC.later();
     }catch(err){ toast("このファイルは読み込めません"); }
   };
@@ -3874,8 +3877,7 @@ async function fixSamples(all){
   }
   renderThemes();
   applyReaderStyle();
-  renderChips();
-  renderList();
+    renderList();
   $("#appVer").textContent = "版：" + APP_VER;
   SPEAK.start();
   SYNC.paint("");                // 同期の状態を点で表す
