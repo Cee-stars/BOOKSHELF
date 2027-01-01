@@ -779,7 +779,7 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 
 <script>
 "use strict";
-const APP_VER = "2026-12-18 10冊目を収録";   // どの版が動いているか確かめるための表示
+const APP_VER = "2027-01-01 11冊目を収録";   // どの版が動いているか確かめるための表示
 
 /* ============ ジャンル定義 ============ */
 const GENRES = [
@@ -3645,7 +3645,11 @@ const SAMPLES = [
   { id:"sample-by-time", title:"I've been ~ by time.", genre:"essay", at:Date.parse("2026-12-18T00:00:00Z"),
     text: "Chapter 1: Nine O'Clock\n\nI try to get to the café by nine on weekends.\n\nNot at nine. By nine. There is a difference, and for a long time I did not hear it.\n\nThe café opens at eight. If I get there by nine, the window seat is still free. If I get there at nine thirty, it is gone, and the morning goes somewhere else.\n\nSo the sentence in my head is always the same shape. I try to get to the café by nine. I try to get to the station by seven thirty. I try to get to the gym by six.\n\nA shape is a useful thing to own. You can put almost any morning inside it.\n\nChapter 2: Ten Minutes\n\nAt work I try to get to the meeting room by eight fifty.\n\nThe meeting starts at nine. Ten minutes is not much. It is enough to sit down, open the laptop, and stop being a person who is running.\n\nMy old habit was to arrive at nine exactly. On paper that is not late. In the room it is late, because everyone else has already started.\n\nBy eight fifty, I am early. At nine, I am last. Same clock, different word.\n\nChapter 3: Before It Gets Crowded\n\nOn the mountain the word matters most.\n\nI try to get to the trailhead by six, before it gets crowded. After seven the parking is full, and the first hour of the path is a line of people.\n\nBy six, the air is still cold and the path is mine.\n\nHere, \"by\" is a door that closes. It is not \"until.\" I am not standing at the trailhead until six. I am there before it shuts.\n\nChapter 4: A Shape That Holds\n\nI have been doing this for about a year now.\n\nI've been getting to the café by nine. I've been getting to the gym by six. I've been getting to the trailhead by six, and the mountain has been quiet every time.\n\nNothing about my life got faster. I did not learn to do more in a day. I only moved the edge of things ten minutes earlier, and then stood on the inside of it.\n\nThat is the whole trick, and it fits in one sentence.\n\nI try to get to a place by a time.",
     notes: "## この本の型\n\nI try to get to a ~ by 時間.\n〜時までに…に着くようにしている。\n\n## 例文\n\nI try to get to a café by 9 a.m. on weekends.\n週末は朝9時までにカフェに着くようにしている。\n\nI try to get to a meeting room by 8:50.\n8時50分までに会議室に着くようにしている。\n\nI try to get to a station by 7:30 to catch the train.\n電車に乗るために7時半までに駅に着くようにしている。\n\nI try to get to a gym by 6 p.m. after work.\n仕事のあと、夕方6時までにジムに着くようにしている。\n\nI try to get to a trailhead by 6 a.m. before it gets crowded.\n混む前に、朝6時までに登山口に着くようにしている。\n\n## ポイント\n\nget to：句動詞で「〜に着く・到着する」という意味です。get はここでは自動詞として使われ、to の後ろに場所がきます。\n\nby：前置詞で「〜までに」という意味です。締め切りの時刻を表します。「〜までずっと」を表す until とは違います。本文の第3章が、この by と until の違いそのものの話になっています。\n\na と the：特定の場所を言うときは the（the station、the gym）の方が自然です。「どこかの〜」と言うときだけ a を使います。本文では決まった場所をすべて the にしてあり、型そのものを言う最後の一文 I try to get to a place by a time. だけ a にしてあります。\n\n## 題名の形\n\nI've been getting to the café by nine.\nずっと、9時までにカフェに着くようにしてきた。\n\n現在完了進行形で、「前からいまもずっと続けている」を表します。題名の I've been ~ by time. はこの形です。本文では第4章でまとめて出てきます。try to get to（これからも心がける）から I've been getting to（ずっとそうしてきた）へ移ると、同じ習慣を別の角度から言えます。",
-    bold: {} }
+    bold: {} },
+  { id:"sample-ten-rings", title:"The Ten Rings and Me", genre:"adventure", at:Date.parse("2027-01-01T00:00:00Z"),
+    cover:"covers/the-ten-rings.jpg", coverW:1074, coverH:258,
+    text: "Yesterday, I watched a movie about Shang-Chi.\n\nShang-Chi lives in America. He has a normal job. One day, bad men attack him on a bus. He is very strong! I love this fight scene.\n\nHis father is the villain. He has ten rings. The rings glow blue, and they give him power. But he is sad. His wife is dead, and he misses her. I feel sorry for him.\n\nOne day, he hears her voice. \"Help me,\" it says. But it is not his wife. It is a monster, the Dweller-in-Darkness.\n\nThe father opens a big gate. Small monsters fly out. They steal people's souls. Then the huge monster comes.\n\nThe father saves Shang-Chi. He looks at his son. I think he forgives him. He passes the rings down to his son, and then he dies.\n\nThe rings attach to Shang-Chi's arms. Water freezes in the air. I get goosebumps! Shang-Chi defeats the monster.\n\nThen the theme song starts. Later, I listen to the soundtrack at home. I hear Rich Brian, and I am surprised. I love his music!\n\nNow I am waiting for the sequel. I want to see Shang-Chi again.",
+    bold: {"1":[[37,43],[118,129]],"2":[[18,25],[55,59],[70,74],[145,159]],"3":[[94,113]],"4":[[44,51],[53,57],[58,63],[73,78]],"5":[[60,68],[77,83],[94,98]],"6":[[10,19],[44,51],[66,80],[92,99]],"7":[[9,19],[51,61],[99,108]],"8":[[25,31]]} }
 ];
 /* 収録本にあとから足す分。末尾に足すだけなので、段落の番号も文字位置も動かない。
    つまり、付けた装飾・読んだ位置・背景の紙には一切触れずに追記できる。
@@ -3708,6 +3712,31 @@ async function noteSamples(all){
   }
   return out;
 }
+/* 収録本の表紙。写真は端末ごとの持ちもの（同期しない）ので、ここで取り込む。
+   すでに入っていれば触らない。自分で差し替えた写真も上書きしない。
+   取れなくても本文には関係がないので、黙って見送る。 */
+async function coverSamples(list){
+  const out=[];
+  for(const s of SAMPLES){
+    if(!s.cover) continue;
+    if(!list.some(b=>b.id===s.id)) continue;
+    let have=null;
+    try{ have = await DB.cover(s.id); }catch(e){ continue; }
+    if(have && have.blob) continue;
+    try{
+      const res = await fetch(s.cover, {cache:"force-cache"});
+      if(!res.ok) continue;
+      const blob = await res.blob();
+      if(!blob || blob.size < 256) continue;
+      await DB.coverPut({ id:s.id, blob:blob, type:blob.type||"image/jpeg",
+                          px: isFinite(s.coverX)?s.coverX:50,
+                          py: isFinite(s.coverY)?s.coverY:50,
+                          w: s.coverW||0, h: s.coverH||0, updated:s.at||Date.now() });
+      out.push(s.id);
+    }catch(e){}
+  }
+  return out;
+}
 async function fixSamples(all){
   const out=[];
   for(const f of SAMPLE_FIX){
@@ -3740,6 +3769,7 @@ async function fixSamples(all){
   // 表紙の写真を読む。ここは必ず別の try で囲む。
   // 上の try に入れると、写真の読み込みに失敗したときに本まで捨ててしまう
   try{
+    await coverSamples(books);                   // 収録本の表紙をこの端末に入れる
     const covs = (await DB.allCovers()) || [];
     for(const c of covs){
       if(!c || !c.blob) continue;
