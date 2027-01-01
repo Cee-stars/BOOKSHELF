@@ -168,6 +168,18 @@ button{background:none;border:0;cursor:pointer}
   margin-top:9px;font-style:normal;font-size:9.5px;letter-spacing:.16em;
   text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:700;
 }
+/* 表紙に自分の写真を敷くボタン。真ん中の1冊にだけ出す。
+   表紙そのものを見ている所に置くので、⋯ を開かなくても気づける */
+.cv .pick{
+  position:absolute;right:9px;bottom:12px;z-index:2;
+  width:34px;height:34px;border-radius:999px;padding:0;
+  background:rgba(10,11,16,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);
+  display:none;place-items:center;
+}
+.bk[data-on="1"] .cv .pick{display:grid}
+.cv .pick:active{transform:scale(.92)}
+.cv .pick svg{width:17px;height:17px;display:block}
 /* 読んだところ。表紙の下端に細く出す */
 .cv .pg{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.45)}
 .cv .pg i{display:block;height:100%;background:var(--c)}
@@ -800,7 +812,7 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 
 <script>
 "use strict";
-const APP_VER = "2027-01-01 NYC に語彙65項目を当てた";   // どの版が動いているか確かめるための表示
+const APP_VER = "2027-01-01 表紙に写真を選ぶボタンを出した";   // どの版が動いているか確かめるための表示
 
 /* ============ ジャンル定義 ============ */
 const GENRES = [
@@ -1237,6 +1249,15 @@ function renderList(){
     if(b.fav) bk.dataset.fav="1";
     // 真ん中に無い本を押したら、まず真ん中へ寄せる。いきなり開かない
     cvBox.onclick=()=>{ if(bk.dataset.on==="1") openBook(b.id); else centerBook(bk); };
+    const pick=document.createElement("button");
+    pick.className="pick"; pick.type="button";
+    pick.setAttribute("aria-label","表紙に写真を選ぶ");
+    pick.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9"'+
+      ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+      '<path d="M3.2 8.6h3.1l1.4-2.3h8.6l1.4 2.3h3.1v10.8H3.2z"/>'+
+      '<circle cx="12" cy="13.9" r="3.5"/></svg>';
+    pick.onclick=e=>{ e.stopPropagation(); chooseCoverPhoto(b.id); };
+    cvBox.appendChild(pick);
     bk.querySelector(".go").onclick=e=>{e.stopPropagation();openBook(b.id);};
     bk.querySelector(".more").onclick=e=>{e.stopPropagation();openMore(b.id);};
     el.appendChild(bk);
@@ -3201,16 +3222,19 @@ $("#mFav").onclick=async()=>{
   const on=await toggleFav(id);
   toast(on?"お気に入りに入れました":"お気に入りから外しました");
 };
-$("#mPhoto").onclick=()=>{
-  const id=moreId;
+/* 表紙に写真を選ぶ。⋯ の段からも、表紙の上のボタンからも、ここを通る。
+   必ずタップの中から同期で呼ぶこと。中で await すると、iOS では
+   利用者の操作から離れたとみなされて写真選択が開かなくなる。 */
+function chooseCoverPhoto(id){
+  if(!id) return;
   // 差し替えのときは元の写真を控えておく（「やめる」で戻すため）。
-  // ここで await すると利用者の操作から離れてしまい、iOS では写真選択が開かなくなる。
   // 読み出しは待たずに走らせ、調整シートを開くときに合流させる
   const origP = COVERS.has(id)
     ? DB.cover(id).then(r=>(r&&r.blob)?{blob:r.blob,px:r.px,py:r.py}:null).catch(()=>null)
     : Promise.resolve(null);
   pickCoverPhoto(id, nid=>{ origP.then(o=>COVERFIT.open(nid,o)); });
-};
+}
+$("#mPhoto").onclick=()=>chooseCoverPhoto(moreId);
 
 /* ============ 表紙の位置を決める ============
    写真を選んだ直後に一度だけ開く。初期値は中央なので、触らず「決定」で終われる。
