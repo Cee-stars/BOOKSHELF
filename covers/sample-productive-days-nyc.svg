@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="morning" x1="0" y1="0" x2="0.1" y2="1">
+      <stop offset="0"    stop-color="#F7E6C6"/>
+      <stop offset="0.38" stop-color="#F4C083"/>
+      <stop offset="0.70" stop-color="#E88B46"/>
+      <stop offset="1"    stop-color="#B8532C"/>
+    </linearGradient>
+    <radialGradient id="sunglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0"    stop-color="#FFF6D2" stop-opacity="1"/>
+      <stop offset="0.62" stop-color="#FFE29A" stop-opacity="0.75"/>
+      <stop offset="1"    stop-color="#FFD37A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0"    stop-color="#FFFBF3"/>
+      <stop offset="0.58" stop-color="#F2E8D8"/>
+      <stop offset="1"    stop-color="#D9C9B2"/>
+    </linearGradient>
+    <linearGradient id="lid" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0"   stop-color="#EDE2D0"/>
+      <stop offset="1"   stop-color="#C9B79C"/>
+    </linearGradient>
+    <linearGradient id="scrim" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0"    stop-color="#000000" stop-opacity="0.92"/>
+      <stop offset="0.30" stop-color="#140703" stop-opacity="0.80"/>
+      <stop offset="0.60" stop-color="#1A0A06" stop-opacity="0.46"/>
+      <stop offset="1"    stop-color="#1A0A06" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#morning)"/>
+
+  <!-- ビルの間から昇る朝日 -->
+  <circle cx="460" cy="238" r="168" fill="url(#sunglow)"/>
+  <circle cx="460" cy="238" r="76"  fill="#FFF3C9"/>
+
+  <!-- 街のかたち（コップの後ろ） -->
+  <g fill="#1B1622">
+    <rect x="344" y="520" width="10" height="56"/>
+    <rect x="462" y="534" width="8"  height="58"/>
+    <rect x="0"   y="618" width="48" height="160"/>
+    <rect x="54"  y="656" width="42" height="122"/>
+    <rect x="102" y="582" width="56" height="196"/>
+    <rect x="164" y="640" width="40" height="138"/>
+    <rect x="210" y="602" width="62" height="176"/>
+    <rect x="278" y="654" width="46" height="124"/>
+    <rect x="330" y="572" width="52" height="206"/>
+    <rect x="388" y="630" width="44" height="148"/>
+    <rect x="438" y="590" width="68" height="188"/>
+    <rect x="512" y="646" width="42" height="132"/>
+    <rect x="560" y="610" width="40" height="168"/>
+  </g>
+
+  <!-- 紙コップ：湯気 -->
+  <g fill="none" stroke="#FFF7E6" stroke-width="11" stroke-linecap="round" opacity="0.8">
+    <path d="M190 284 C 174 256, 200 242, 186 214 C 178 200, 186 188, 196 180"/>
+    <path d="M234 278 C 218 248, 244 236, 230 208 C 222 194, 230 182, 242 172"/>
+    <path d="M280 286 C 266 262, 286 250, 276 228"/>
+  </g>
+
+  <!-- 紙コップ -->
+  <g>
+    <path d="M142 352 L326 352 L300 644 C 298 660, 282 666, 234 666
+             C 186 666, 170 660, 168 644 Z" fill="url(#cup)"/>
+    <!-- スリーブ -->
+    <path d="M150 448 L318 448 L309 548 L159 548 Z" fill="#C43C27"/>
+    <path d="M150 448 L318 448 L317 464 L151 464 Z" fill="#9E2A1B" opacity="0.6"/>
+    <!-- 蓋 -->
+    <rect x="134" y="310" width="200" height="44" rx="13" fill="url(#lid)"/>
+    <rect x="147" y="295" width="174" height="21" rx="10" fill="#E6DBC8"/>
+    <rect x="134" y="310" width="200" height="13" rx="6" fill="#FFFBF3" opacity="0.55"/>
+    <!-- 飲み口 -->
+    <ellipse cx="234" cy="304" rx="26" ry="8" fill="#3A2318" opacity="0.78"/>
+  </g>
+
+  <!-- 題字の地 -->
+  <rect y="410" width="600" height="490" fill="url(#scrim)"/>
+
+  <text x="46" font-family="Inter Display, Inter, sans-serif" font-weight="800"
+        letter-spacing="-0.01em" font-size="68" fill="#FFFFFF">
+    <tspan x="46" y="700">Productive</tspan>
+    <tspan x="46" y="772">Days in NYC</tspan>
+  </text>
+  <text x="46" y="822" font-family="Inter, sans-serif" font-weight="600"
+        font-size="30" fill="#FFFFFF" opacity="0.8">Elliot Choy</text>
+</svg>

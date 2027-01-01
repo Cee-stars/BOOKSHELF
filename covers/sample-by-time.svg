@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0"    stop-color="#0c211f"/>
+      <stop offset="0.5"  stop-color="#113330"/>
+      <stop offset="1"    stop-color="#071615"/>
+    </linearGradient>
+    <radialGradient id="dawn" cx="0.5" cy="0.34" r="0.62">
+      <stop offset="0"    stop-color="#f0a93e" stop-opacity="0.40"/>
+      <stop offset="0.55" stop-color="#c9712a" stop-opacity="0.12"/>
+      <stop offset="1"    stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wedge" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0"   stop-color="#ffd27a"/>
+      <stop offset="1"   stop-color="#e08a2a"/>
+    </linearGradient>
+    <linearGradient id="scrim" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0"   stop-color="#000000" stop-opacity="0.88"/>
+      <stop offset="0.5" stop-color="#000000" stop-opacity="0.56"/>
+      <stop offset="1"   stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <rect width="600" height="900" fill="url(#dawn)"/>
+
+  <!-- 時計 -->
+  <g transform="translate(300 300)">
+    <g filter="url(#soft)" opacity="0.75">
+      <circle r="216" fill="none" stroke="#ffc46a" stroke-width="16"/>
+    </g>
+
+    <!-- 「9 時まで」の扇 -->
+    <path d="M0 0 L0 -206 A206 206 0 0 0 -206 0 Z" fill="url(#wedge)" opacity="0.92"/>
+
+    <circle r="206" fill="none" stroke="#F4EFE6" stroke-width="8" opacity="0.95"/>
+
+    <!-- 目盛り -->
+    <g stroke="#F4EFE6" stroke-linecap="round" opacity="0.9">
+      <line x1="0"    y1="-178" x2="0"    y2="-150" stroke-width="9"/>
+      <line x1="178"  y1="0"    x2="150"  y2="0"    stroke-width="9"/>
+      <line x1="0"    y1="178"  x2="0"    y2="150"  stroke-width="9"/>
+      <line x1="-178" y1="0"    x2="-150" y2="0"    stroke-width="9"/>
+    </g>
+    <g stroke="#0c211f" stroke-linecap="round" opacity="0.5">
+      <line x1="126" y1="-126" x2="107" y2="-107" stroke-width="7"/>
+      <line x1="126" y1="126"  x2="107" y2="107"  stroke-width="7"/>
+    </g>
+
+    <!-- 針：9 時ちょうど -->
+    <g stroke="#08201d" stroke-linecap="round">
+      <line x1="16" y1="0" x2="-112" y2="0"    stroke-width="24"/>
+      <line x1="0"  y1="12" x2="0"   y2="-168" stroke-width="17"/>
+    </g>
+    <circle r="16" fill="#08201d"/>
+    <circle r="7"  fill="#ffd27a"/>
+  </g>
+
+  <!-- 窓辺のカップ -->
+  <g transform="translate(300 604) scale(1.16)">
+    <ellipse cx="0" cy="56" rx="122" ry="13" fill="#04100f" opacity="0.55"/>
+    <path d="M-62 -12 L62 -12 L50 42 Q47 52 36 52 L-36 52 Q-47 52 -50 42 Z" fill="#FFF4E2"/>
+    <ellipse cx="0" cy="-12" rx="62" ry="14" fill="#5b3114"/>
+    <ellipse cx="0" cy="-12" rx="62" ry="14" fill="none" stroke="#FFF4E2" stroke-width="9"/>
+    <path d="M64 -2 C 106 -2, 108 38, 60 36" fill="none" stroke="#FFF4E2" stroke-width="14" stroke-linecap="round"/>
+    <g stroke="#ffd9a0" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.7">
+      <path d="M-24 -32 C -36 -46, -12 -54, -24 -70"/>
+      <path d="M24 -32 C 12 -46, 36 -54, 24 -70"/>
+    </g>
+  </g>
+
+  <rect y="506" width="600" height="394" fill="url(#scrim)"/>
+
+  <g font-family="Inter Display, Inter, sans-serif" font-weight="800" letter-spacing="-0.01em"
+     fill="#F4EFE6">
+    <text x="54" y="760" font-size="70">I&#8217;ve been <tspan fill="#ffc46a">~</tspan></text>
+    <text x="54" y="842" font-size="70">by time<tspan fill="#ffc46a">.</tspan></text>
+  </g>
+</svg>

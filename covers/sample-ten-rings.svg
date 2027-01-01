@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="bg" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0"    stop-color="#0d0305"/>
+      <stop offset="0.34" stop-color="#26080c"/>
+      <stop offset="0.68" stop-color="#6d1014"/>
+      <stop offset="1"    stop-color="#a8271a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.52" cy="0.36" r="0.52">
+      <stop offset="0"    stop-color="#ffc263" stop-opacity="0.62"/>
+      <stop offset="0.55" stop-color="#df7a1d" stop-opacity="0.20"/>
+      <stop offset="1"    stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0"   stop-color="#ffeebb"/>
+      <stop offset="0.5" stop-color="#f5bb39"/>
+      <stop offset="1"   stop-color="#b06f17"/>
+    </linearGradient>
+    <linearGradient id="scrim" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0"   stop-color="#0d0305" stop-opacity="0.90"/>
+      <stop offset="0.5" stop-color="#0d0305" stop-opacity="0.58"/>
+      <stop offset="1"   stop-color="#0d0305" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft"  x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="11"/></filter>
+    <filter id="soft2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.6"/></filter>
+    <filter id="ink"   x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <rect width="600" height="900" fill="url(#glow)"/>
+
+  <!-- 墨の掃き跡 -->
+  <g opacity="0.5" filter="url(#ink)">
+    <path d="M-20 700 C 150 660, 330 640, 470 556 C 540 514, 580 470, 620 430"
+          stroke="#0d0305" stroke-width="72" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- 十の環 -->
+  <g transform="translate(310 322)">
+    <g filter="url(#soft)" opacity="0.85"><circle r="206" fill="none" stroke="#ffc668" stroke-width="16"/></g>
+    <circle r="206" fill="none" stroke="url(#ring)" stroke-width="6.0" opacity="0.98"/>
+    <circle r="184" fill="none" stroke="url(#ring)" stroke-width="4.6" opacity="0.90"/>
+    <circle r="163" fill="none" stroke="url(#ring)" stroke-width="3.8" opacity="0.82"/>
+    <circle r="143" fill="none" stroke="url(#ring)" stroke-width="3.4" opacity="0.74"/>
+    <circle r="124" fill="none" stroke="url(#ring)" stroke-width="3.0" opacity="0.66"/>
+    <circle r="106" fill="none" stroke="url(#ring)" stroke-width="2.8" opacity="0.58"/>
+    <circle r="89"  fill="none" stroke="url(#ring)" stroke-width="2.6" opacity="0.50"/>
+    <circle r="72"  fill="none" stroke="url(#ring)" stroke-width="2.4" opacity="0.42"/>
+    <circle r="56"  fill="none" stroke="url(#ring)" stroke-width="2.2" opacity="0.34"/>
+    <circle r="41"  fill="none" stroke="url(#ring)" stroke-width="2.0" opacity="0.27"/>
+  </g>
+
+  <!-- 蹴り足の残像 -->
+  <g opacity="0.5" filter="url(#soft)">
+    <path d="M 52 310 C 120 300, 170 300, 212 306" stroke="#ffd27a" stroke-width="11"
+          fill="none" stroke-linecap="round" opacity="0.6"/>
+    <path d="M 84 338 C 140 332, 182 332, 220 336" stroke="#ff9d3c" stroke-width="6"
+          fill="none" stroke-linecap="round" opacity="0.42"/>
+  </g>
+
+  <!-- 横蹴りの影 -->
+  <g transform="translate(310 322) scale(1.05) translate(-1058 -170)">
+    <g transform="translate(-26 4)" stroke="#090204" fill="#090204"
+       stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1136 98 L1204 128 L1252 100" fill="none" stroke-width="22"/>
+      <path d="M1098 190 L 972 174" fill="none" stroke-width="41"/>
+      <path d="M972 174 L 856 162"  fill="none" stroke-width="34"/>
+      <path d="M858 146 C 838 142, 818 146, 812 156 C 806 168, 816 180, 834 182
+               C 848 184, 860 180, 864 172 Z" stroke="none"/>
+      <path d="M1102 192 L1122 254" fill="none" stroke-width="39"/>
+      <path d="M1122 254 L1118 312" fill="none" stroke-width="31"/>
+      <path d="M1100 320 L1164 320" fill="none" stroke-width="22"/>
+      <path d="M1098 192 L1138 100" fill="none" stroke-width="53"/>
+      <circle cx="1154" cy="58" r="26" stroke="none"/>
+      <path d="M1136 102 L1064 142 L1038 110" fill="none" stroke-width="24"/>
+    </g>
+  </g>
+
+  <!-- 環の前の薄い光 -->
+  <g transform="translate(310 322)" opacity="0.45" filter="url(#soft2)">
+    <circle r="206" fill="none" stroke="#ffeebb" stroke-width="1.8"/>
+    <circle r="143" fill="none" stroke="#ffeebb" stroke-width="1.2"/>
+  </g>
+
+  <rect y="430" width="600" height="470" fill="url(#scrim)"/>
+
+  <g font-family="Inter Display, Inter, sans-serif" font-weight="800" letter-spacing="-0.01em"
+     fill="#F4EFE6" font-size="68">
+    <text x="54" y="762">The Ten Rings</text>
+    <text x="54" y="838">and Me</text>
+  </g>
+</svg>

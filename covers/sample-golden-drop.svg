@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="bg" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0"    stop-color="#0d1118"/>
+      <stop offset="0.42" stop-color="#090a0e"/>
+      <stop offset="1"    stop-color="#050507"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.37" r="0.46">
+      <stop offset="0"    stop-color="#ffb938" stop-opacity="0.34"/>
+      <stop offset="0.5"  stop-color="#b9761a" stop-opacity="0.12"/>
+      <stop offset="1"    stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0.18" y1="0" x2="0.85" y2="1">
+      <stop offset="0"    stop-color="#fff4cc"/>
+      <stop offset="0.3"  stop-color="#ffd271"/>
+      <stop offset="0.68" stop-color="#e8a42a"/>
+      <stop offset="1"    stop-color="#7d4a0c"/>
+    </linearGradient>
+    <linearGradient id="scrim" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0"    stop-color="#000000" stop-opacity="0.94"/>
+      <stop offset="0.5"  stop-color="#000000" stop-opacity="0.64"/>
+      <stop offset="1"    stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <filter id="glow2" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <rect width="600" height="900" fill="url(#halo)"/>
+
+  <!-- 暗がりの床板 -->
+  <g stroke="#1a1d24" stroke-width="3" opacity="0.8">
+    <path d="M-40 640 L640 598"/>
+    <path d="M-40 724 L640 664"/>
+    <path d="M-40 818 L640 740"/>
+  </g>
+
+  <!-- しずくの跡（手がかり） -->
+  <g>
+    <g filter="url(#glow2)" opacity="0.55">
+      <ellipse cx="406" cy="520" rx="21" ry="25" fill="#e8a42a"/>
+      <ellipse cx="452" cy="588" rx="16" ry="19" fill="#e8a42a"/>
+      <ellipse cx="489" cy="648" rx="12" ry="14" fill="#e8a42a"/>
+      <ellipse cx="519" cy="700" rx="9"  ry="10" fill="#e8a42a"/>
+    </g>
+    <ellipse cx="406" cy="520" rx="19" ry="23" fill="url(#gold)"/>
+    <ellipse cx="452" cy="588" rx="14" ry="17" fill="url(#gold)" opacity="0.9"/>
+    <ellipse cx="489" cy="648" rx="10" ry="12" fill="url(#gold)" opacity="0.78"/>
+    <ellipse cx="519" cy="700" rx="7"  ry="8"  fill="url(#gold)" opacity="0.62"/>
+  </g>
+
+  <!-- 大きな金のしずく -->
+  <g transform="translate(272 298)">
+    <g filter="url(#glow)" opacity="0.75">
+      <path d="M0 -196 C 44 -104, 138 -44, 138 38 C 138 114, 76 174, 0 174
+               C -76 174, -138 114, -138 38 C -138 -44, -44 -104, 0 -196 Z"
+            fill="#ffae28"/>
+    </g>
+    <path d="M0 -196 C 44 -104, 138 -44, 138 38 C 138 114, 76 174, 0 174
+             C -76 174, -138 114, -138 38 C -138 -44, -44 -104, 0 -196 Z"
+          fill="url(#gold)"/>
+    <!-- 冷たい縁光（夜の気配） -->
+    <path d="M0 -196 C 44 -104, 138 -44, 138 38 C 138 114, 76 174, 0 174
+             C -76 174, -138 114, -138 38 C -138 -44, -44 -104, 0 -196 Z"
+          fill="none" stroke="#7fb6d9" stroke-width="4" opacity="0.26"/>
+    <!-- ハイライト -->
+    <path d="M-58 36 C -86 36, -98 4, -86 -28 C -74 -58, -52 -74, -40 -66
+             C -28 -58, -34 -34, -44 -12 C -52 6, -44 36, -58 36 Z"
+          fill="#fffaea" opacity="0.72"/>
+    <ellipse cx="46" cy="92" rx="24" ry="14" fill="#fff3d0" opacity="0.3"/>
+  </g>
+
+  <!-- 題字の地 -->
+  <rect x="0" y="450" width="600" height="450" fill="url(#scrim)"/>
+
+  <text font-family="Inter Display, Inter, sans-serif" font-weight="800"
+        letter-spacing="-0.01em" font-size="72" fill="#FFFFFF">
+    <tspan x="56" y="752">The Golden</tspan>
+    <tspan x="56" y="828">Drop</tspan>
+  </text>
+</svg>

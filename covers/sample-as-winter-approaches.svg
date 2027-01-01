@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0.12" y2="1">
+      <stop offset="0"    stop-color="#160D27"/>
+      <stop offset="0.34" stop-color="#301834"/>
+      <stop offset="0.62" stop-color="#6E2F32"/>
+      <stop offset="0.83" stop-color="#B85A31"/>
+      <stop offset="1"    stop-color="#E7903F"/>
+    </linearGradient>
+    <linearGradient id="disc" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0"   stop-color="#FFE9B0"/>
+      <stop offset="0.55" stop-color="#FFC45E"/>
+      <stop offset="1"   stop-color="#F08A2C"/>
+    </linearGradient>
+    <radialGradient id="warm" cx="0.55" cy="0.56" r="0.46">
+      <stop offset="0"    stop-color="#FFC061" stop-opacity="0.55"/>
+      <stop offset="0.5"  stop-color="#E07A2B" stop-opacity="0.20"/>
+      <stop offset="1"    stop-color="#E07A2B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="scrim" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0"    stop-color="#000000" stop-opacity="0.88"/>
+      <stop offset="0.44" stop-color="#05030A" stop-opacity="0.62"/>
+      <stop offset="1"    stop-color="#05030A" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0"   stop-color="#1A1022"/>
+      <stop offset="0.5" stop-color="#0E0916"/>
+      <stop offset="1"   stop-color="#07050C"/>
+    </linearGradient>
+    <clipPath id="abovesky"><rect x="0" y="0" width="600" height="622"/></clipPath>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#dusk)"/>
+  <rect width="600" height="900" fill="url(#warm)"/>
+
+  <!-- 日の通り道が年ごとに低く、短くなっていく -->
+  <g clip-path="url(#abovesky)" fill="none" stroke-linecap="round">
+    <path d="M 26 620 A 294 294 0 0 1 614 620" stroke="#FFD9A0" stroke-width="7"  opacity="0.20"/>
+    <path d="M 98 620 A 222 222 0 0 1 542 620" stroke="#FFCF8B" stroke-width="10" opacity="0.34"/>
+    <path d="M 168 620 A 152 152 0 0 1 472 620" stroke="#FFC368" stroke-width="13" opacity="0.60"/>
+  </g>
+
+  <!-- 低い太陽 -->
+  <g clip-path="url(#abovesky)">
+    <g filter="url(#soft)" opacity="0.9">
+      <circle cx="320" cy="620" r="112" fill="#FFB347"/>
+    </g>
+    <circle cx="320" cy="620" r="112" fill="url(#disc)"/>
+  </g>
+
+  <!-- 地平 -->
+  <rect y="620" width="600" height="280" fill="url(#ground)"/>
+  <rect y="615" width="600" height="7" fill="#FFCE86" opacity="0.42"/>
+
+  <!-- 木立 -->
+  <path d="M-10 622 L 12 580 L 34 622 L 56 570 L 78 622 L 100 596 L 122 622 L 144 584
+           L 166 622 L 188 602 L 210 622 L 232 576 L 254 622 L 276 598 L 298 622
+           L 320 586 L 342 622 L 364 606 L 386 622 L 408 580 L 430 622 L 452 600
+           L 474 622 L 496 590 L 518 622 L 540 604 L 562 622 L 584 584 L 610 622
+           L 610 646 L -10 646 Z"
+        fill="#09060F"/>
+
+  <!-- 題字の地 -->
+  <rect y="560" width="600" height="340" fill="url(#scrim)"/>
+
+  <text x="46" font-family="Inter Display, Inter, sans-serif" font-weight="800"
+        letter-spacing="-0.01em" font-size="72" fill="#F4EFE6">
+    <tspan x="46" y="764">As Winter</tspan>
+    <tspan x="46" y="840">Approaches</tspan>
+  </text>
+</svg>

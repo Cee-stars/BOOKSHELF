@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>BOOKSHELF — 洋書リーダー</title>
-<meta name="theme-color" content="#12131A">
+<meta name="theme-color" content="#F2EFE7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BOOKSHELF">
@@ -100,81 +100,102 @@ button{background:none;border:0;cursor:pointer}
   background:var(--ink-3);color:var(--dim);white-space:nowrap;border:1.5px solid transparent;
 }
 .chip[data-on="1"]{color:#fff}
-.list{padding:0 16px calc(120px + var(--safe-b))}
+/* ---------- 棚だけ明るい地にする ----------
+   表紙を選ぶ画面なので、暗い地だと表紙そのものが沈んで見分けづらい。
+   紙のような明るい地に置くと、表紙が浮いて一冊ずつの違いが立つ。
+   読書画面は紙の色を自分で選べる作りなので、そちらには手を入れない。
+   色は #shelf の中だけで差し替える（ほかの画面の変数には触らない）。 */
+#shelf{
+  --paper:#F2EFE7;            /* 地 */
+  --pcard:#FBF9F4;            /* 入力欄など、地より一段明るい面 */
+  --ptext:#14151A;            /* 文字 */
+  --pdim:#6C6C75;             /* control の文字、添え物 */
+  --pline:rgba(20,21,26,.13); /* 罫 */
+  background:var(--paper);color:var(--ptext);
+}
+#shelf .bar{background:var(--paper);border-bottom-color:var(--pline)}
+#shelf .bar h1{color:var(--ptext)}
+#shelf .bar .count{color:var(--pdim)}
+#shelf .iconbtn{background:var(--pcard);color:var(--ptext);box-shadow:inset 0 0 0 1px var(--pline)}
+#shelf .search{background:var(--pcard);border-color:var(--pline);color:var(--ptext)}
+#shelf .search::placeholder{color:var(--pdim)}
+#shelf .chip{background:rgba(20,21,26,.06);color:var(--pdim)}
+#shelf .chip[data-on="1"]{color:#fff}
+#shelf .empty{color:var(--pdim)}
+#shelf .empty b{color:var(--ptext)}
+#shelf .ghost{background:rgba(20,21,26,.07);color:var(--ptext)}
+#shelf .cap b{color:var(--ptext)}
+#shelf .cap .a,#shelf .cap .m{color:var(--pdim)}
+#shelf .cap .go{background:var(--ptext);color:var(--paper)}
+#shelf .cap .more{background:rgba(20,21,26,.07);color:var(--pdim)}
 
-.card{
-  display:flex;align-items:stretch;gap:0;margin-bottom:12px;
-  background:#171922;border-radius:16px;overflow:hidden;
-  border:1px solid var(--line);position:relative;
+/* ---------- 棚：表紙を縦に送り、真ん中の 1 冊だけを大きく出す ----------
+   札を並べるのをやめ、表紙そのものを選ぶ形にした。送ると真ん中で止まり、
+   止まった 1 冊だけが原寸・不透明になる。ほかは小さく退いて脇役になる。
+   大きさは transform だけで変える。場所取りは変えないので、
+   どの冊が真ん中かの判定（中心どうしの距離）が送っている最中もぶれない。 */
+.rack{
+  flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;scroll-snap-type:y mandatory;
+  padding:0 16px calc(96px + var(--safe-b));
 }
-.card:active{transform:scale(.99)}
+/* 1 冊目と最後の 1 冊も真ん中まで来られるように、上下に余白を足す */
+.rack::before,.rack::after{content:"";display:block;height:21vh}
+.rack .empty{transform:none;opacity:1}
+.bk{
+  scroll-snap-align:center;display:block;padding:7px 0;
+  transform:scale(.68);opacity:.40;
+  transition:transform .28s cubic-bezier(.22,.9,.3,1),opacity .28s;
+}
+.bk[data-on="1"]{transform:scale(1);opacity:1}
+.cv{
+  position:relative;width:min(49vw,218px);aspect-ratio:2/3;margin:0 auto;
+  border-radius:11px;overflow:hidden;background:#0b0c12;
+  box-shadow:0 16px 32px rgba(20,21,26,.22),0 3px 10px rgba(20,21,26,.14),
+             inset 0 0 0 1px rgba(20,21,26,.10);
+}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* 表紙がまだ無い本。ジャンル色の地に題字を置いて、1 冊として成り立たせる */
+.cv .fb{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:13% 10%;
+  background:linear-gradient(162deg,
+    color-mix(in srgb,var(--c) 74%,#0b0c12) 0%,
+    color-mix(in srgb,var(--c) 24%,#0b0c12) 58%,#0b0c12 100%);
+}
+.cv .fb b{font-family:var(--display);font-size:19px;line-height:1.18;color:#fff;font-weight:800}
+.cv .fb i{
+  margin-top:9px;font-style:normal;font-size:9.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:700;
+}
+/* 読んだところ。表紙の下端に細く出す */
+.cv .pg{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.45)}
+.cv .pg i{display:block;height:100%;background:var(--c)}
+/* 栞（お気に入り） */
+.bk[data-fav="1"] .cv::after{
+  content:"";position:absolute;top:0;right:15px;width:15px;height:30px;
+  background:#D9C38A;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);
+}
+.cap{width:min(49vw,218px);margin:11px auto 0;text-align:center}
+.cap b{display:block;font-family:var(--display);font-size:15px;line-height:1.24;color:var(--text)}
+.cap .a{margin-top:3px;font-size:12.5px;color:var(--dim)}
+.cap .m{margin-top:7px;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;color:var(--dim)}
+/* 操作は、選ばれている 1 冊にだけ出す */
+.cap .row{
+  display:flex;gap:9px;justify-content:center;align-items:center;
+  margin-top:0;max-height:0;overflow:hidden;opacity:0;
+  transition:max-height .28s,opacity .2s,margin-top .28s;
+}
+.bk[data-on="1"] .cap .row{margin-top:11px;max-height:60px;opacity:1}
+.cap .go{
+  padding:12px 20px;border-radius:999px;background:var(--text);color:#11131a;
+  font-weight:800;font-size:14px;white-space:nowrap;
+}
+.cap .more{
+  width:42px;height:42px;border-radius:999px;background:var(--ink-3);
+  color:var(--dim);font-size:17px;line-height:1;
+}
 
-/* ---------- カードの地 ----------
-   写真あり・なしで「重さ」を揃える。写真なしはジャンル色の地で一枚の装丁として
-   完結させ、写真ありはその上に暗幕を敷く。文字の色・位置・進捗バーは両者で同一。
-   守るのは写真ではなく文字側なので、暗幕の濃さは写真の明暗に関係なく固定する。 */
-.card::before{
-  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:
-    linear-gradient(to top, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 55%),
-    linear-gradient(105deg,
-      color-mix(in srgb, var(--c) 4%, transparent) 0%,
-      color-mix(in srgb, var(--c) 16%, transparent) 60%,
-      color-mix(in srgb, var(--c) 30%, transparent) 100%);
-}
-.card[data-photo="1"]::before{
-  background:
-    linear-gradient(to top, rgba(0,0,0,.46) 0%, rgba(0,0,0,0) 60%),
-    linear-gradient(to right, rgba(0,0,0,.66) 0%, rgba(0,0,0,.54) 38%,
-                              rgba(0,0,0,.28) 72%, rgba(0,0,0,.15) 100%),
-    color-mix(in srgb, var(--c) 6%, transparent);
-}
-.card>.ph{
-  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;
-  filter:saturate(95%) contrast(98%) brightness(100%);
-  transform:scale(1.02);
-}
-/* 暗幕を薄くした分、明るい写真でも文字が白飛びしないように影で縁を作る。
-   写真のある札だけに掛ける（無地の札では輪郭がにじむため）。
-   暗幕をこれ以上薄くするなら、先にこの影を濃くすること。 */
-.card[data-photo="1"] .t{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.45)}
-.card[data-photo="1"] .a,
-.card[data-photo="1"] .m{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.5)}
-.card>.spine,.card>.body,.card>.more{position:relative;z-index:2}
-/* 栞。お気に入りの印。上端から覗かせ、全カードで同じ座標に置く */
-.card[data-fav="1"]::after{
-  content:"";position:absolute;top:0;right:14px;width:6px;height:20px;z-index:3;
-  background:#D9C38A;pointer-events:none;
-  clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 4px),0 100%);
-}
-.spine{
-  flex:0 0 36px;background:var(--c);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  font-size:10.5px;font-weight:800;line-height:1;color:var(--sc,rgba(0,0,0,.68));
-  padding:10px 2px;overflow:hidden;
-}
-.spine span{display:block}
-/* 背表紙の文字は横倒し。英字を1文字ずつ縦に積むと、Adventure のような
-   長い語が札の高さに収まらない */
-.spine .lbl{
-  writing-mode:vertical-rl;text-orientation:sideways;
-  white-space:nowrap;letter-spacing:.04em;font-size:10px;
-}
-.card .body{flex:1;min-width:0;padding:14px 14px 12px;text-align:left}
-.card .t{
-  font-family:var(--display);font-size:17px;font-weight:800;line-height:1.3;
-  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-}
-.card .a{margin-top:3px;font-size:13px;color:rgba(255,255,255,.80)}
-.card .m{margin-top:9px;font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.80);letter-spacing:.04em}
-.card .t{color:#fff}
-.card .track{background:rgba(0,0,0,.35)}
-.track{margin-top:9px;height:5px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
-.track i{display:block;height:100%;background:var(--c);border-radius:99px}
-.more{
-  flex:0 0 44px;display:grid;place-items:center;color:var(--dim);font-size:20px;
-  border-left:1px solid var(--line);
-}
 .empty{padding:56px 24px;text-align:center;color:var(--dim);line-height:1.9}
 .empty b{display:block;font-family:var(--display);font-size:19px;color:var(--text);margin-bottom:10px}
 .empty .ghost{max-width:320px;margin:18px auto 0}
@@ -493,20 +514,22 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 /* プレビューは実寸のカードそのまま。拡大すると可動量の体感がずれて「読めるか」の判断が狂う */
 .cvprev{transition:transform .12s ease-out}
 .cvprev.lift{transform:translateY(-72px)}   /* ドラッグ中だけ指の上に逃がす */
-.cvprev .card{
-  margin-bottom:0;
-  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+.cvprev .cvcard{
+  position:relative;width:min(46vw,188px);aspect-ratio:2/3;margin:0 auto;
+  border-radius:11px;overflow:hidden;background:#0b0c12;
+  box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.07);
 }
-.cvprev .card:active{transform:none}        /* 押され状態の縮小が入ると rect と可動量が狂う */
-.cvprev .card .body,.cvprev .card .more{pointer-events:none}
-/* 画像の上から指やカーソルでなぞると、ブラウザが「画像をドラッグして持ち出す」
-   動作を始めてしまい、pointercancel が飛んで位置合わせが途中で打ち切られる。
-   画像を掴めなくして、札（カード）自体で受ける。 */
-.cvprev .card .ph{
-  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;
+/* 画像の上から指でなぞると、ブラウザが「画像をドラッグして持ち出す」動作を始めて
+   pointercancel が飛び、位置合わせが途中で打ち切られる。画像は掴めなくしておく。 */
+.cvprev .cvcard .ph{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
   pointer-events:none;-webkit-user-drag:none;user-drag:none;
 }
-.cvprev .card .spine,.cvprev .card .body,.cvprev .card .more{position:relative;z-index:1}
+.cvprev .cvcard b{
+  position:absolute;left:0;right:0;bottom:0;z-index:1;padding:14% 10% 9%;
+  font-family:var(--display);font-size:16px;line-height:1.18;color:#fff;font-weight:800;
+  background:linear-gradient(to top,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 58%,transparent 100%);
+}
 /* 持ち上げた札が重なるあいだ、取り消せない操作を踏めないようにする */
 #sheetCover.drag #cvRemove{pointer-events:none}
 .cvhint{min-height:19px;margin-top:11px;font-size:12.5px;color:var(--dim);font-weight:700}
@@ -532,13 +555,11 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
     <span class="spacer"></span>
     <button class="iconbtn" id="btnData" aria-label="同期とバックアップ">⇅<i class="dot" id="syncDot" data-s="off"></i></button>
   </header>
-  <div class="scroll">
-    <div class="tools">
-      <input class="search" id="q" type="search" placeholder="Search by title or author">
-    </div>
-    <div class="chips" id="chips"></div>
-    <div class="list" id="list"></div>
+  <div class="tools">
+    <input class="search" id="q" type="search" placeholder="Search by title or author">
   </div>
+  <div class="chips" id="chips"></div>
+  <div class="rack" id="list"></div>
   <button class="fab" id="btnAdd">＋ Add book</button>
 </section>
 
@@ -779,7 +800,7 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 
 <script>
 "use strict";
-const APP_VER = "2027-01-01 11冊目に語注を足した";   // どの版が動いているか確かめるための表示
+const APP_VER = "2027-01-01 棚を表紙の画面にした";   // どの版が動いているか確かめるための表示
 
 /* ============ ジャンル定義 ============ */
 const GENRES = [
@@ -937,7 +958,7 @@ async function setCoverPhoto(id, file){
   let out;
   try{ out = await shrinkPhoto(file); }
   catch(e){ toast("この写真は使えませんでした"); return false; }
-  const rec = {id, blob:out.blob, type:"image/jpeg", px:50, py:50,
+  const rec = {id, blob:out.blob, type:"image/jpeg", src:"user", px:50, py:50,
                w:out.w, h:out.h, updated:Date.now()};
   const url = URL.createObjectURL(out.blob);
   try{
@@ -1183,41 +1204,63 @@ function renderList(){
     const g=G[b.genre]||G.other;
     const c=b.color||g.c;
     const pct=Math.round((b.progress||0)*100);
-    const card=document.createElement("div");
-    card.className="card"; card.style.setProperty("--c",c);
-    card.style.setProperty("--sc",readableOn("#111318",c));   // 濃いジャンル色の上では白に振れる
-    card.innerHTML =
-      '<div class="spine"></div>'+
-      '<button class="body"><div class="t"></div><div class="a"></div>'+
-      '<div class="m"></div><div class="track"><i style="width:'+pct+'%"></i></div></button>'+
-      '<button class="more" aria-label="メニュー">⋯</button>';
-    const sp=card.querySelector(".spine");
-    const lb=document.createElement("span");
-    lb.className="lbl"; lb.textContent=g.name;
-    sp.appendChild(lb);
-    card.querySelector(".t").textContent=b.title;
-    card.querySelector(".a").textContent=b.author||"";
-    if(!b.author) card.querySelector(".a").style.display="none";
-    const wc=b.words||0;
-    card.querySelector(".m").textContent =
-      wc.toLocaleString()+" words · "+Math.max(1,Math.round(wc/150))+" min · "+pct+"%";
-    // 表紙の写真。見た目は .card[data-photo] と .card .ph のCSS側で付ける
-    const cv=COVERS.get(b.id);
-    if(cv && cv.url){
-      card.dataset.photo="1";
-      card.style.setProperty("--px",cv.px+"%");
-      card.style.setProperty("--py",cv.py+"%");
+    const bk=document.createElement("div");
+    bk.className="bk"; bk.dataset.id=b.id; bk.style.setProperty("--c",c);
+    bk.innerHTML =
+      '<div class="cv"><div class="pg"><i style="width:'+pct+'%"></i></div></div>'+
+      '<div class="cap"><b></b><div class="a"></div><div class="m"></div>'+
+      '<div class="row"><button class="go">Start reading</button>'+
+      '<button class="more" aria-label="メニュー">⋯</button></div></div>';
+    const cvBox=bk.querySelector(".cv");
+    // 表紙。まだ無い本は、ジャンル色の地に題名を置いた表紙を作って出す
+    const cov=COVERS.get(b.id);
+    if(cov && cov.url){
       const im=document.createElement("img");
-      im.className="ph"; im.alt=""; im.decoding="async";
-      im.style.objectPosition = cv.px+"% "+cv.py+"%";
-      im.src=cv.url;                       // URL は作り直さない。控えの文字列を貼るだけ
-      card.insertBefore(im,card.firstChild);
+      im.alt=""; im.decoding="async"; im.loading="lazy";
+      im.style.objectPosition = cov.px+"% "+cov.py+"%";
+      im.src=cov.url;                      // URL は作り直さない。控えの文字列を貼るだけ
+      cvBox.insertBefore(im,cvBox.firstChild);
+    }else{
+      const fb=document.createElement("div");
+      fb.className="fb";
+      const t=document.createElement("b"); t.textContent=b.title;
+      const k=document.createElement("i"); k.textContent=g.name;
+      fb.appendChild(t); fb.appendChild(k);
+      cvBox.insertBefore(fb,cvBox.firstChild);
     }
-    if(b.fav) card.dataset.fav="1";
-    card.querySelector(".body").onclick=()=>openBook(b.id);
-    card.querySelector(".more").onclick=e=>{e.stopPropagation();openMore(b.id);};
-    el.appendChild(card);
+    bk.querySelector(".cap b").textContent=b.title;
+    const au=bk.querySelector(".cap .a");
+    au.textContent=b.author||""; if(!b.author) au.style.display="none";
+    const wc=b.words||0;
+    bk.querySelector(".cap .m").textContent =
+      wc.toLocaleString()+" words · "+Math.max(1,Math.round(wc/150))+" min · "+pct+"%";
+    if(b.fav) bk.dataset.fav="1";
+    // 真ん中に無い本を押したら、まず真ん中へ寄せる。いきなり開かない
+    cvBox.onclick=()=>{ if(bk.dataset.on==="1") openBook(b.id); else centerBook(bk); };
+    bk.querySelector(".go").onclick=e=>{e.stopPropagation();openBook(b.id);};
+    bk.querySelector(".more").onclick=e=>{e.stopPropagation();openMore(b.id);};
+    el.appendChild(bk);
   }
+  markCenter();
+}
+/* いま真ん中にある 1 冊に印を付ける。見た目はすべて CSS 側で付く。
+   場所取りは transform で変えていないので、送っている最中でも中心はずれない。 */
+function markCenter(){
+  const el=$("#list"); if(!el) return;
+  const box=el.getBoundingClientRect();
+  const mid=box.top+box.height/2;
+  let best=null, bd=Infinity;
+  el.querySelectorAll(".bk").forEach(n=>{
+    const r=n.getBoundingClientRect();
+    const d=Math.abs(r.top+r.height/2-mid);
+    if(d<bd){ bd=d; best=n; }
+  });
+  el.querySelectorAll('.bk[data-on="1"]').forEach(n=>{ if(n!==best) n.removeAttribute("data-on"); });
+  if(best && best.dataset.on!=="1") best.dataset.on="1";
+}
+function centerBook(n){
+  try{ n.scrollIntoView({block:"center", behavior:"smooth"}); }
+  catch(e){ n.scrollIntoView(); }
 }
 
 /* ============ 追加・編集 ============ */
@@ -1365,7 +1408,7 @@ function applyReaderStyle(){
   $("#page").style.setProperty("--fs",S.fs+"px");
   $("#page").style.setProperty("--lh",S.lh);
   $$("#themes button").forEach(b=>b.dataset.on = b.dataset.th===id?"1":"0");
-  document.querySelector('meta[name=theme-color]').setAttribute("content", $("#shelf").classList.contains("on")?"#12131A":t.bg);
+  document.querySelector('meta[name=theme-color]').setAttribute("content", $("#shelf").classList.contains("on")?"#F2EFE7":t.bg);
 }
 async function openBook(id){
   SPEAK.stop();
@@ -3121,6 +3164,19 @@ $("#fileIn").onchange=e=>{
 };
 $("#q").addEventListener("input",e=>{query=e.target.value;renderList();});
 
+/* 送っている最中も真ん中の 1 冊を追う。1 フレームに 1 回までにして、
+   指の動きに引きずられて重くならないようにする */
+(()=>{
+  const rack=$("#list"); if(!rack) return;
+  let waiting=false;
+  const tick=()=>{ waiting=false; markCenter(); };
+  rack.addEventListener("scroll", ()=>{
+    if(waiting) return; waiting=true; requestAnimationFrame(tick);
+  }, {passive:true});
+  window.addEventListener("resize", ()=>{ markCenter(); });
+  window.addEventListener("orientationchange", ()=>{ setTimeout(markCenter,300); });
+})();
+
 $("#prev").onclick=()=>move(-1);
 $("#next").onclick=()=>move(1);
 $("#btnToc").onclick=()=>{renderToc();openSheet("sheetToc");};
@@ -3165,42 +3221,26 @@ const COVERFIT = (()=>{
   let pid=null, sx=0, sy=0, bx=50, by=50, overX=0, overY=0, hinted=false, moved=false;
 
   const host   = ()=>$("#cvPrev");
-  const cardEl = ()=>$("#cvPrev > .card");
+  const cardEl = ()=>$("#cvPrev > .cvcard");
 
-  // 本棚の札と同じ組み立てで1枚作る。題名・語数・進捗バーを乗せたまま動かして、
-  // 「写真を敷いても読めるか」を本人に確かめてもらう
+  // 棚に出るのと同じ形の表紙を1枚作る。題名を乗せたまま動かして、
+  // 「写真を敷いても題名が読めるか」を本人に確かめてもらう
   function build(b){
     const g=G[b.genre]||G.other;
     const c=b.color||g.c;
-    const pct=Math.round((b.progress||0)*100);
     const cv=COVERS.get(b.id)||{};
     const card=document.createElement("div");
-    card.className="card";
+    card.className="cvcard";
     card.style.setProperty("--c",c);
-    card.style.setProperty("--sc",readableOn("#111318",c));
-    card.innerHTML=
-      '<div class="spine"></div>'+
-      '<div class="body"><div class="t"></div><div class="a"></div>'+
-      '<div class="m"></div><div class="track"><i style="width:'+pct+'%"></i></div></div>'+
-      '<div class="more">⋯</div>';
-    const sp=card.querySelector(".spine");
-    const lb=document.createElement("span");
-    lb.className="lbl"; lb.textContent=g.name;
-    sp.appendChild(lb);
-    card.querySelector(".t").textContent=b.title;
-    const a=card.querySelector(".a");
-    a.textContent=b.author||""; if(!b.author) a.style.display="none";
-    const wc=b.words||0;
-    card.querySelector(".m").textContent=
-      wc.toLocaleString()+" words · "+Math.max(1,Math.round(wc/150))+" min · "+pct+"%";
-    if(b.fav) card.dataset.fav="1";
     if(cv.url){
-      card.dataset.photo="1";
       const im=document.createElement("img");
       im.className="ph"; im.alt=""; im.decoding="async";
-      im.src=cv.url;                     // URL は作り直さない。控えの文字列を貼るだけ
-      card.insertBefore(im,card.firstChild);
+      im.src=cv.url;
+      card.appendChild(im);
     }
+    const t=document.createElement("b");
+    t.textContent=b.title;
+    card.appendChild(t);
     paint(card);
     return card;
   }
@@ -3614,40 +3654,50 @@ const SPEAK = (()=>{
    手つかずの版が必ず新しくなり、ほかの端末の装飾を上書きしてしまうため。 */
 const SAMPLES = [
   { id:"sample-other-way-home", title:"The Other Way Home", genre:"adventure", at:Date.parse("2026-10-30T00:00:00Z"),
+    cover:"covers/sample-other-way-home.jpg", coverW:600, coverH:900,
     text: "Before Reading: Key Words\n\nIn this story, every key word is used only with the meaning below. Level: about Oxford Bookworms Starter / Stage 1.\n\nthere is / there are（構文）〜がある — There is a big harbor in Westport.\n\nreverse（名詞 N）反対・逆 — We are going the reverse way.\n\nabout（副詞）約・およそ — The trip takes about five days.\n\nmore（副詞）もっと — Watch more, talk less.\n\nalternative（形容詞 adj）代わりの — Ben knows an alternative way.\n\nwould（助動詞）〜したい — I would like to see the world.\n\ncommand（他動詞 VT）命じる — The captain commands the sailors to stop.\n\nover（副詞 adv）終わって — The storm is over.\n\nafter（副詞 adv）後に — Soon after, they sail home.\n\nmost（副詞 adv）一番 — What did you like most?\n\nmost people（名詞句）ほとんどの人 — Most people in Westport never leave.\n\nneed（名詞）必要 — There is a need for an alternative plan.\n\nThere's no need to V（構文）〜する必要はない — There's no need to be afraid.\n\nlasts（動詞）続く — The storm lasts about ten hours.（the last night の last「最後の」とは別の語です）\n\nhurt / hurts（動詞）痛む — His arms hurt, and his back hurts.\n\nwheel（名詞）舵（かじ） — Ben stands at the wheel.\n\nbreak（動詞）壊れる — Many ships break there!\n\nChapter 1: The Blue Star\n\nTom Hill is eighteen years old. He lives in Westport, a small town by the sea. There is a big harbor in Westport, and there are many boats in it.\n\nMost people in Westport never leave the town. They work in shops, or they catch fish near the beach and come home in the evening. Tom's father is a fisherman. His mother works in a bakery.\n\nBut Tom is different. \"I would like to see the world,\" he tells his mother every day. \"I would like to visit faraway islands.\"\n\n\"Most people here are happy in Westport,\" his mother says.\n\n\"I know. But I am not most people.\"\n\nOne morning, there is a new ship in the harbor. Its name is the Blue Star. It is old, but it is beautiful, with three tall white sails.\n\nTom runs down to the harbor. A woman is standing on the ship. She is tall, with short gray hair and dark, quiet eyes.\n\n\"Are you the captain?\" Tom asks.\n\n\"Yes. I'm Captain Mia Rose. What do you want, young man?\"\n\n\"I would like to work on your ship.\"\n\nThe captain looks at him for a long time. \"Can you work hard?\"\n\n\"Yes, Captain.\"\n\n\"Can you listen?\"\n\n\"Yes, Captain.\"\n\n\"Good. We are going to Gull Island. The trip takes about five days. We leave tomorrow morning.\"\n\nThat evening, Tom tells his parents. His mother is quiet. She is afraid for him.\n\nHis father puts a hand on her arm. \"There's no need to worry,\" he says. \"The boy is strong, and Captain Rose is a good captain.\"\n\nThat night, Tom cannot sleep. He looks out of the window at the dark sea. Tomorrow, he thinks. Tomorrow my life begins.\n\nChapter 2: Life at Sea\n\nThere are twelve sailors on the Blue Star. The oldest is Ben. He is about sixty years old, with a white beard and strong brown hands.\n\nOn the first day, Captain Rose commands Tom to clean the floor of the ship. On the second day, she commands him to wash the plates. It is hard work, and Tom is tired.\n\n\"I would like to do real sailor's work,\" he says to Ben.\n\nBen laughs. \"This is real sailor's work. You talk too much, boy. Watch more. Listen more. Then you can learn.\"\n\nSo Tom watches. He watches the sailors with the ropes and the sails. He watches the captain with her map. He listens more, and he talks less.\n\nAt night, Ben sits with Tom on the floor of the ship. They look up at the sky. There are thousands of stars.\n\n\"Do you see that star?\" Ben says. \"That is the North Star. It never moves. When you can see the North Star, you always know the way.\"\n\n\"How?\" Tom asks.\n\n\"The North Star is always in the north. So the south is the reverse. Remember that, boy.\"\n\nEvery night, Tom finds the North Star. He likes the ship, and he likes the sailors. But he likes the sea at night most. The water is black and quiet, and the stars are bright.\n\n\"What do you like most on a ship?\" he asks Ben one night.\n\nBen thinks. \"The morning,\" he says. \"The sun comes up, the night is over, and there is a new day.\"\n\nOn the third day, the sky changes. There are big black clouds in the west. The wind is cold.\n\nBen looks at the clouds for a long time. He is not smiling now.\n\nChapter 3: The Storm\n\nThat evening, the storm comes. The wind is very strong, and the rain is cold and hard. The sea is not quiet now. Big black waves hit the ship again and again.\n\nCaptain Rose stands in the middle of the ship. Her voice is loud and clear.\n\n\"Take down the sails!\" she commands. \"Everyone! Now!\"\n\nThe sailors run to the ropes. Tom runs with them. His hands are wet and cold, and the ropes are heavy. Water comes into the ship, and he falls down.\n\nBen pulls him up. \"Are you OK, boy?\"\n\n\"I'm afraid, Ben,\" Tom says. \"Is the ship going to break?\"\n\n\"There's no need to be afraid,\" Ben says. \"The Blue Star is old, but she is strong. Do your work. Don't think. Just work.\"\n\nSo Tom works. He pulls the ropes. He carries water out of the ship. Hours go by. His arms hurt, and his back hurts.\n\nThe captain commands two sailors to hold the wheel of the ship. She stays with them all night.\n\nThe storm lasts about ten hours. Then, slowly, the wind stops. The rain stops. The sky in the east turns gray, then pink.\n\nThe storm is over.\n\nTom sits down on the wet floor. He is very tired, but he is alive. Ben sits next to him.\n\n\"Is it over?\" Tom asks.\n\n\"Yes, boy. It's over. You worked well.\"\n\nTom smiles. Then he remembers Ben's words. The sun comes up, the night is over, and there is a new day.\n\nBut soon after, Captain Rose walks to them. Her face is white.\n\n\"There is a problem,\" she says. \"The compass is broken. And the map is wet. I don't know where we are.\"\n\nChapter 4: The Reverse\n\nAll day, the sky is gray. There is no sun, and there are thick clouds everywhere. Captain Rose looks at the sea and the wind.\n\n\"Gull Island is in the north,\" she says. \"I think the north is this way.\" She commands the sailors to put up the sails again, and the ship begins to move.\n\nThe sailors are happy. \"We are going to Gull Island!\" they say. \"About two days, and we are there!\"\n\nBut Tom is not happy. Something is wrong. He does not know what it is.\n\nThat night, the clouds go away, and there are stars in the sky again. Tom looks up. He looks for the North Star, and he finds it.\n\nThen his heart stops. The North Star is not in front of the ship. It is behind the ship.\n\nTom runs to the captain. \"Captain! Captain Rose!\"\n\n\"What is it, boy? It's late.\"\n\n\"We are not going north,\" Tom says. \"We are going south. It's the reverse!\"\n\nThe captain's face is angry. \"I am the captain of this ship. I know the way.\"\n\n\"Please, Captain. Look at the sky. Look at the North Star.\"\n\nCaptain Rose is quiet for a moment. Then she looks up. She looks for a long time.\n\n\"Ben,\" she says. \"Come here.\"\n\nBen comes and looks at the sky. Then he looks at Tom, and he smiles a little. \"The boy is right, Captain. We are going the reverse way.\"\n\nThe captain closes her eyes. \"A whole day,\" she says. \"A whole day in the reverse of the true way.\" Then she opens her eyes and looks at Tom.\n\n\"Thank you, Tom,\" she says. It is the first time she uses his name.\n\nChapter 5: The Alternative Way\n\nThe next morning, the captain calls everyone to the middle of the ship.\n\n\"Listen,\" she says. \"We are far in the south now. To go back the usual way takes about four days. But there is not much food, and there is not much water. Four days is too long.\"\n\nThe sailors are quiet. They look at one another.\n\n\"So there is a need for an alternative plan,\" the captain says. \"Does anyone have an idea?\"\n\nNobody speaks. Then Ben stands up.\n\n\"I know an alternative way,\" he says slowly. \"Thirty years ago, I sailed here with my father. There is a narrow way between the Black Rocks. It takes about two days to Gull Island.\"\n\n\"The Black Rocks?\" a young sailor says. \"But the Black Rocks are dangerous! Many ships break there!\"\n\n\"Yes,\" Ben says. \"It is dangerous. But it is the only alternative way.\"\n\nThe captain thinks for a long time. Then she says, \"We go through the Black Rocks.\"\n\nShe looks at Tom. \"Tom, your eyes are young and good. I command you to stand at the front of the ship and watch for rocks. Watch the water every minute. Shout when you see a rock.\"\n\n\"Yes, Captain.\"\n\nThey come to the Black Rocks in the afternoon. There are rocks everywhere — big rocks, small rocks, and rocks under the water. Tom stands at the front of the ship. He watches more carefully than ever before.\n\n\"Rock on the left!\" he shouts. The ship moves right.\n\n\"Rock in front!\" The ship moves left.\n\nFor hours, Tom watches and shouts. Ben stands at the wheel. The captain commands the sailors with her clear voice. Nobody talks. Nobody eats.\n\nThen, in the evening, the rocks end. There is only open blue water.\n\nAnd far away, in the north, there is a small green island.\n\n\"Gull Island!\" the sailors shout. \"Gull Island!\"\n\nChapter 6: Home Again\n\nGull Island is small and green, with white houses and a busy market. There are fruits, fish, and bright cloth everywhere. The sailors eat, drink, and sleep. They sell their boxes and buy new food and water.\n\nTom walks through the market with Ben. Everything is new to him — the colors, the smells, the music.\n\n\"Do you like it, boy?\" Ben asks.\n\n\"I love it,\" Tom says.\n\nThree days after, the Blue Star leaves Gull Island. This time the captain has a new compass, and the trip home is easy. The sea is blue and quiet, and the wind is kind.\n\nOn the last night, Captain Rose comes and sits next to Tom. They look up at the North Star together.\n\n\"So, Tom,\" she says. \"The trip is nearly over. What did you like most?\"\n\nTom thinks for a moment. \"Not Gull Island,\" he says. \"Not the market. I liked that night most — the night I found the North Star behind the ship.\"\n\nThe captain laughs. \"Most people remember the storm,\" she says. \"Or the Black Rocks.\"\n\n\"I am not most people,\" Tom says, and he smiles.\n\nThe next morning, they are in Westport harbor. Tom's mother and father are there. His mother runs to him and holds him for a long time.\n\n\"You're home,\" she says. \"The trip is over. There's no need to go again.\"\n\nTom looks at the Blue Star. Captain Rose is standing on the ship.\n\n\"Tom!\" she calls. \"We leave again in the spring. Would you like to come with us?\"\n\nTom looks at his mother. Then he looks at the captain.\n\n\"Yes, Captain,\" he says. \"I would like to come.\"\n\nHis mother is quiet. Then, slowly, she smiles. \"Go,\" she says. \"But study more this time. Learn the stars, and learn the maps.\"\n\nSoon after, Tom finds an old book of maps in the town library. Every night, he sits at his window and studies the stars. He studies more and more.\n\nAnd every night, he finds the North Star.\n\nTHE END",
     bold: {"1":[[74,79]],"2":[[0,8],[11,20]],"3":[[0,7]],"4":[[0,5]],"5":[[0,4]],"6":[[0,11]],"7":[[0,5]],"8":[[0,7]],"9":[[0,4]],"10":[[0,5]],"11":[[0,4]],"12":[[0,11]],"13":[[0,4]],"14":[[0,18]],"15":[[0,5]],"16":[[0,4],[7,12]],"17":[[0,5]],"18":[[0,5]],"19":[[79,87],[118,127]],"20":[[0,11]],"21":[[25,30],[89,94]],"22":[[1,12]],"23":[[22,33]],"24":[[13,21]],"28":[[3,8]],"33":[[51,56]],"35":[[36,54]],"37":[[0,9],[68,73]],"38":[[31,39],[99,107]],"39":[[3,8]],"40":[[71,75],[84,88]],"41":[[117,121]],"42":[[79,88]],"45":[[60,67]],"46":[[114,118]],"47":[[18,22]],"48":[[68,72],[78,86]],"49":[[35,44]],"53":[[27,35]],"56":[[51,56]],"57":[[1,19]],"58":[[90,94],[109,114]],"59":[[12,20],[45,50]],"60":[[10,15],[16,21]],"61":[[13,17]],"63":[[7,11]],"64":[[16,20]],"65":[[74,78],[84,92]],"66":[[9,14]],"67":[[1,9]],"68":[[26,34],[47,56]],"69":[[78,86]],"70":[[65,70]],"72":[[36,45]],"76":[[66,73]],"81":[[123,130]],"82":[[74,81]],"85":[[81,86],[102,110],[130,138]],"87":[[4,12],[15,19],[27,38]],"89":[[11,22],[94,102],[150,155]],"90":[[87,92]],"91":[[54,65]],"93":[[56,63]],"95":[[47,56]],"98":[[53,58],[72,80]],"99":[[37,45]],"100":[[28,36]],"102":[[69,78]],"106":[[11,16]],"108":[[41,45],[65,69]],"109":[[89,93]],"110":[[21,32]],"111":[[10,21]],"113":[[38,42],[44,62]],"115":[[49,54]],"117":[[28,33]],"118":[[74,78]],"119":[[5,10],[132,145]]} },
   { id:"sample-maple-street", title:"The Café on Maple Street", genre:"self", at:Date.parse("2026-11-01T00:00:00Z"),
+    cover:"covers/sample-maple-street.jpg", coverW:600, coverH:900,
     text: "A short graded reader at CEFR A2+ level: 6 chapters, about 2,000 words, about 15 minutes as audio (130 words per minute).\n\nKen, 24, starts a new job at a small café and has trouble with money, a friend, and his own nerves. All target expressions are in bold. The full list with Japanese is at the end.\n\nChapter 1: The First Day\n\nKen was twenty-four years old. He lived in a small town with his parents. Last month, he found a new job at a café on Maple Street. Today was his first day.\n\nKen woke up early, but the bus was late. He got off at the last stop and ran all the way to the café. When he opened the door, the clock on the wall said 8:10.\n\n\"Please forgive me for being late,\" he said. He was out of breath. \"The bus didn't come.\"\n\nThe manager smiled. Her name was Ms. Hill. She was about fifty, with short gray hair and kind eyes. \"It's okay, Ken. It's your first day. Come in and take off your coat.\"\n\nThe café was small but warm. There were ten tables, old wooden chairs, and many green plants by the windows. It smelled of coffee and fresh bread.\n\nMs. Hill showed Ken the kitchen, the cups, and the coffee machine. The machine was big and silver, with many buttons and lights. She explained every button, one by one. Ken wrote everything in a small notebook.\n\n\"There is a lot to learn,\" Ms. Hill said. \"Don't hesitate to ask if you have any questions.\"\n\n\"Thank you. I will,\" Ken said.\n\nThen he met Mia. She was twenty-six, and she had worked at the café for three years. She was making a latte for a customer. Slowly, she poured the milk into the cup, and a white heart appeared on top of the coffee. Ken stood still and admired it. It looked like a small picture.\n\n\"It's not easy to make that,\" Mia said with a smile. \"But you'll learn. Everyone learns.\"\n\nThe lunch time was very busy. Ken carried plates, cleaned tables, and washed cups. He tried to use the coffee machine twice, but both times the coffee came out wrong.\n\nAt the end of the day, he sat down with Mia. \"Honestly, that machine really confused me,\" he said.\n\nMia laughed. \"It confused me too, at first. It's normal that new people feel lost. Give it a week.\"\n\nThat evening, Ken was so tired that he fell asleep on the bus home. He almost missed his stop.\n\nChapter 2: Not Enough Money\n\nAfter two weeks, Ken knew the café well. He could make a good cappuccino, and the coffee machine didn't scare him anymore. But he had one big problem: the bus.\n\nThe bus was often late, and Ken hated being late. He wanted a bike. His old bike was broken, and it was too old to fix.\n\nOne Sunday, he went to a bike shop near the station. There was a beautiful blue bike in the window. It was light and fast, and it had a good basket for his bag. Ken looked at the price: six hundred dollars.\n\n\"I can't afford that,\" he said to himself. \"Not this month.\"\n\nThe bike was too expensive to buy now. He decided to save money every week. Maybe in three months, he could buy it.\n\nThe next day, his friend Tom came to the café. Tom and Ken were friends from high school. Tom was funny and loud, and he always had a new plan.\n\nTom ordered a coffee and sat at the counter. \"So, you work here now,\" he said. \"Do you like it?\"\n\n\"Yes. The people are nice,\" Ken said.\n\nTom leaned closer. \"How much do you earn a month?\"\n\nKen was surprised by the question. \"Not much. About eighteen hundred dollars.\"\n\n\"That's good! Listen, Ken. Can I borrow two hundred dollars? I need to pay my phone bill. I'll pay you back next Friday. I promise.\"\n\nKen thought about the blue bike. Two hundred dollars was a lot of money for him. But Tom was his friend.\n\n\"Okay,\" Ken said slowly. \"But next Friday, right?\"\n\n\"Next Friday. You're the best!\" Tom took the money, finished his coffee in one drink, and left.\n\nMia was cleaning a table nearby. She heard everything, but she didn't say anything.\n\nThat night, Ken wrote in his notebook: Bike money: $0. Tom: $200, next Friday.\n\n\"It's hard to save money,\" he thought, \"when friends need help.\"\n\nChapter 3: A Busy Saturday\n\nSaturday was the busiest day of the week. That morning it was cold and rainy, so many people came into the café to get warm. Every table was full, and there was a long line at the counter.\n\nKen made coffee as fast as he could. Mia took orders, and Ms. Hill baked more bread in the kitchen.\n\nAt eleven o'clock, a woman in a red coat came back to the counter. She looked angry.\n\n\"Excuse me,\" she said loudly. \"I want to complain about this coffee. It's too cold to drink!\"\n\nKen touched the cup. She was right. He made it too early, and it waited on the counter for too long.\n\n\"I'm very sorry,\" Ken said. \"I'll make a new one right now.\"\n\nHe made a fresh, hot coffee and brought it to her table. He apologized to her for the mistake again. The woman tasted it, and her face became softer. \"This is much better. Thank you.\"\n\nNear the window, there was a family with two children. The little boy was about six. He kept pulling his sister's hair and taking her cookie. The girl started to cry.\n\nTheir mother put down her cup. \"Tommy! Stop annoying your sister!\" she said. \"Say sorry to her.\"\n\n\"Sorry,\" the boy said quietly. Then he gave the cookie back.\n\nKen smiled. Mia came behind the counter and whispered, \"Busy days are like this. It's important that we stay calm.\"\n\nThe busy time continued until three o'clock. Ken's legs hurt, and his hands were red from the hot water. He dropped one spoon, but he didn't break any cups.\n\nFinally, the café became quiet. Ms. Hill came out of the kitchen with two pieces of apple cake.\n\n\"Ken, you worked very hard today,\" she said. \"You deserve a break. Sit down for fifteen minutes and eat this.\"\n\nKen sat by the window with the cake. It was warm and sweet. Outside, the rain was stopping. He felt tired, but he also felt happy. For the first time, he felt like a real part of the team.\n\nChapter 4: Tom's Excuses\n\nFriday came, but Tom didn't. Ken waited all day, but there was no message from him. The next Friday was the same.\n\nOne evening, after work, Ken walked to the station. On the other side of the street, he saw Tom. Tom was laughing with two friends and holding a new pair of shoes in a shopping bag.\n\n\"Tom!\" Ken called and waved his hand.\n\nTom looked at him for one second. Then he turned his head and pretended not to see him. He walked quickly into a shop.\n\nKen stood there for a long time. He felt cold, and it wasn't because of the weather.\n\nThat night, he called Tom. Tom answered on the fifth ring.\n\n\"Oh, hi, Ken! Sorry, I was really busy this week.\"\n\n\"Tom, it's been two weeks. What about my money?\"\n\n\"Well, my boss didn't pay me on time. And my phone broke, so I had to buy a new one. And my sister was sick, so…\"\n\n\"I saw you today,\" Ken said quietly. \"You had new shoes.\"\n\nTom was silent for a moment. \"Those were cheap! And it's not easy for me right now, you know…\"\n\n\"Stop making excuses, Tom,\" Ken said. His voice was calm, but his hand was shaking. \"You promised.\"\n\n\"I'll pay you soon. Really. I have to go.\" Tom ended the call.\n\nThe next morning, Ken told Mia everything. He didn't want to talk about it, but she asked why he looked so sad.\n\n\"The money is a problem,\" Ken said. \"But that's not the worst part. He saw me and walked away. That really disappointed me.\"\n\n\"Do you think he'll pay you back?\" Mia asked.\n\n\"I doubt it,\" Ken said. \"I doubt that I'll see that money again.\"\n\nMia was quiet for a moment. Then she said, \"My old friend did the same thing to me once. I was angry for a long time, but I didn't say anything. It was a mistake.\"\n\nShe looked at Ken. \"Talk to him face to face. Tell him how you feel, not only about the money.\"\n\nMia's words stayed in Ken's head all day. That evening he wrote in his notebook: Mia encouraged me to talk to Tom. Maybe she is right.\n\nChapter 5: The Big Plan\n\nIn November, the café became ten years old. Ms. Hill wanted to have a party for the customers next Saturday evening.\n\nShe was very busy. She had to arrange everything: the flowers, the music, the extra chairs, and a big cake. Her desk in the small office was covered with papers.\n\nOn Tuesday, Ken knocked on the office door.\n\n\"Sorry to bother you, Ms. Hill,\" he said. \"Do you have a minute?\"\n\n\"Of course, Ken. Come in.\"\n\n\"I want to help with the party. Is there anything I can do?\"\n\nMs. Hill smiled. \"Actually, yes. At the party, I want someone from the staff to say a few words to the customers. A short speech. Can you do it?\"\n\nKen's face went white. He was a shy person. Since school, he always tried to avoid speaking in front of people. Even saying his name in class made his heart beat fast.\n\n\"Me? I don't think so,\" he said. \"Mia is better at talking.\"\n\nAfter work, he told Mia about it. He was sure she would agree with him.\n\nBut Mia shook her head. \"No, Ken. You should do it. The customers know you now. They like you. And it's only two minutes.\"\n\n\"But what if I forget everything?\"\n\n\"Then write it on a card. I'll help you practice.\"\n\nThey talked for half an hour. In the end, Mia persuaded him to give the speech. Ken couldn't believe it, but he said yes.\n\nThat week, Ken practiced his speech every night in his room. He also had another goal. Every morning, before the café opened, he attempted to make a heart in the coffee like Mia. On Monday, it looked like a potato. On Tuesday, it looked like a cloud. On Thursday, he finally managed to make a real heart.\n\n\"Look!\" he shouted. Mia and Ms. Hill came to see it, and they both clapped.\n\nOn Friday night, Ken checked the weather on his phone. Heavy rain all day Saturday.\n\n\"Oh no,\" he said. \"I hope the rain won't prevent people from coming to the party.\"\n\nChapter 6: The Party\n\nOn Saturday, it rained all day, just like the weather report said. But the rain didn't prevent people from coming. By six o'clock, the café was full. Old customers, new customers, and neighbors came with umbrellas and smiles.\n\nThere were yellow flowers on every table and soft music in the air. The big cake said 10 Years of Maple Street in chocolate.\n\nKen was behind the counter. He made latte after latte, and he put a heart on top of each one. Some hearts were not perfect, but people loved them. A month ago, he couldn't make one heart. Now he was good enough to make them for a whole party.\n\nAt seven o'clock, Ms. Hill turned off the music. \"Everyone, one of our staff wants to say a few words.\"\n\nKen walked to the front with his card. His hands were cold, and his heart was beating fast. For a moment, he couldn't speak. Then he saw Mia. She gave him a small nod.\n\nKen took a deep breath. He talked about his first day, the confusing coffee machine, and the kind people at the café. He forgot one line, but he didn't stop. He managed to finish the speech, and everyone clapped loudly. Some people even laughed at his joke about the machine.\n\nWhen he came back to the counter, someone was waiting there. It was Tom. His hair was wet from the rain.\n\n\"Hi, Ken,\" Tom said. He looked at the floor. \"I saw the party on the café's website. I want to apologize to you for everything. For the money, for the excuses, and for that day at the station. I was ashamed, so I ran away. That was wrong.\"\n\nHe took out an envelope. \"Here's the two hundred dollars. All of it.\"\n\nKen didn't know what to say. \"Thank you, Tom.\"\n\n\"And one more thing,\" Tom said. \"Let me help you tonight.\" Ken said it wasn't necessary, but Tom insisted on helping. He washed cups until the end of the party.\n\nAt ten o'clock, the last customer left. Ms. Hill gave Ken a big smile. \"Thank you, Ken. Your speech was wonderful.\"\n\n\"Don't mention it,\" Ken said. \"I really enjoyed it.\"\n\nThe next Sunday, Ken went back to the bike shop. Finally, he could afford the blue bike. He rode it home slowly in the sunshine. The wind was cool, and the sky was clear.\n\nOn Monday morning, he arrived at the café at 7:50, ten minutes early. Ms. Hill looked at the clock and laughed. \"Who are you, and what did you do with Ken?\"\n\nThe End\n\nTarget Expressions\n\n全30表現を本文で使用。prevent A from -ing は「Aが〜するのを妨げる・防ぐ」（他動詞）。\n\nIt's adj to do（構文）〜するのはadjだ — It's not easy to make that.〔1, 2〕\n\nIt's adj that 文（構文）〜ということはadjだ — It's normal that new people feel lost.〔1, 3〕\n\nX is so adj that 文（構文）とてもadjなので〜 — Ken was so tired that he fell asleep.〔1〕\n\nX is too adj to do（構文）adjすぎて〜できない — The bike was too expensive to buy.〔2, 3〕\n\nX is adj enough to do（構文）〜できるほどadjだ — He was good enough to make them.〔6〕\n\nafford（他動詞）〜する余裕がある — I can't afford that.〔2, 6〕\n\nadmire（他動詞）〜に見とれる・感心する — Ken stood still and admired it.〔1〕\n\nStop annoying ~（他動詞 annoy）〜を困らせるのはやめなさい — Stop annoying your sister!〔3〕\n\napologize to 人 for 事（自動詞）事について人に謝る — apologized to her for the mistake〔3, 6〕\n\narrange（他動詞）〜を手配する — She had to arrange everything.〔5〕\n\nattempt to do（他動詞）〜しようと試みる — he attempted to make a heart〔5〕\n\ntry to avoid -ing（他動詞 avoid）〜するのを避けようとする — tried to avoid speaking in front of people〔5〕\n\nSorry to bother you（定型表現）お邪魔してすみません — Sorry to bother you, Ms. Hill.〔5〕\n\nborrow（他動詞）〜を借りる — Can I borrow two hundred dollars?〔2〕\n\ncomplain about ~（自動詞）〜について文句を言う — I want to complain about this coffee.〔3〕\n\nX really confused me（他動詞 confuse）Xで訳がわからなくなった — That machine really confused me.〔1〕\n\nYou deserve a break.（他動詞 deserve）休んで当然だよ — You deserve a break.〔3〕\n\nX really disappointed me（他動詞 disappoint）Xに本当にがっかりした — That really disappointed me.〔4〕\n\ndoubt（他動詞）〜ではないと思う — I doubt that I'll see that money again.〔4〕\n\nHow much do you earn a month?（他動詞 earn）月にいくら稼いでるの？ — How much do you earn a month?〔2〕\n\nX encouraged me to do（他動詞 encourage）Xが〜するよう励ましてくれた — Mia encouraged me to talk to Tom.〔4〕\n\nStop making excuses.（定型表現）言い訳ばかりするのはやめて — Stop making excuses, Tom.〔4〕\n\nPlease forgive me for being late.（定型表現）遅れてすみません — Please forgive me for being late.〔1〕\n\nDon't hesitate to ask if you have any questions.（定型表現）質問があれば遠慮なく言ってね — Don't hesitate to ask…〔1〕\n\ninsist on ~（自動詞）〜すると言って聞かない — Tom insisted on helping.〔6〕\n\nmanage to do（他動詞）なんとか〜する — He managed to finish the speech.〔5, 6〕\n\nDon't mention it.（定型表現）どういたしまして — Don't mention it.〔6〕\n\npersuade 人 to do（他動詞）人を説得して〜させる — Mia persuaded him to give the speech.〔5〕\n\npretend not to do（他動詞）〜しないフリをする — pretended not to see him〔4〕\n\nprevent A from -ing（他動詞）Aが〜するのを妨げる・防ぐ — The rain didn't prevent people from coming.〔5, 6〕\n\nわからなかった表現\n\ncome out wrong = 言い方がまずい（句動詞・自動詞）\n\ngive it a week = 1週間様子を見る（動詞フレーズ・giveは他動詞）\n\nfeel lost = 途方に暮れる、どうしていいかわからない（動詞＋形容詞・feelは自動詞）\n\non the fifth ring = 5回目の呼び出し音で（前置詞句・ringは名詞）\n\nI want someone to V = 人に〜してほしい（構文・wantは他動詞）\n\nsay a few words = ひとこと述べる、短い挨拶をする（動詞フレーズ・sayは他動詞）\n\nshake one's head = 首を横に振る（動詞フレーズ・shakeは他動詞／shake-shook-shaken）\n\nreal heart = 本物の情熱・勇気、心がこもっていること（名詞句）\n\nthrow a party = パーティーを開く（動詞フレーズ・throwは他動詞）\n\nmake the party = パーティーに間に合う・参加できる（動詞フレーズ・makeは他動詞）\n\nashamed = 恥じている（形容詞／be ashamed of N）\n\nenvelope = 封筒（名詞・可算）\n\nWhat did you do with someone? = 〜と何したの？／〜をどうしたの？（疑問文・doは他動詞）",
     bold: {"4":[[8,28]],"8":[[49,64]],"10":[[235,242]],"11":[[1,22]],"13":[[76,84]],"14":[[17,25],[44,60]],"15":[[22,35]],"17":[[104,118]],"19":[[9,15]],"20":[[13,33]],"24":[[36,40]],"26":[[33,39]],"32":[[1,18]],"36":[[41,55],[74,91]],"39":[[60,81]],"41":[[39,52]],"43":[[81,100]],"46":[[50,57]],"51":[[62,82]],"59":[[1,20]],"62":[[107,119]],"64":[[3,8],[27,32]],"67":[[85,106]],"69":[[30,37]],"71":[[1,20]],"75":[[68,91]],"81":[[46,67]],"82":[[129,146],[275,290]],"85":[[41,67]],"86":[[87,113]],"88":[[199,218]],"91":[[161,178]],"93":[[95,115]],"96":[[97,108]],"98":[[1,17]],"99":[[67,73]],"104":[[0,14]],"105":[[0,13]],"106":[[5,16]],"107":[[5,18]],"108":[[5,21]],"109":[[0,6]],"110":[[0,6]],"111":[[0,13]],"112":[[0,18]],"113":[[0,7]],"116":[[0,19]],"117":[[0,6]],"118":[[0,14]],"119":[[9,17]],"120":[[4,11]],"121":[[9,21]],"122":[[0,5]],"123":[[16,20]],"124":[[2,21]],"125":[[0,19]],"126":[[7,27]],"127":[[6,21]],"129":[[0,12]],"130":[[0,16]],"131":[[0,16]]} },
   { id:"sample-golden-drop", title:"The Golden Drop", genre:"mystery", at:Date.parse("2026-11-07T00:00:00Z"),
+    cover:"covers/sample-golden-drop.jpg", coverW:600, coverH:900,
     text: "A CEFR A2+ Graded Reader · about 1,500 words\n\nChapter 1: The Small Café\n\nEmma Brown had a small café on Hill Street. It was not a big place. There were only eight tables, and the walls were old and yellow. But people loved it. Emma made the most delicious coffee in town.\n\nEvery morning, she opened the café at six o'clock. She cleaned the tables, turned on the coffee machine, and waited. Her younger brother, Tom, worked with her. Tom was twenty-two. He was kind and funny, but sometimes he was lazy.\n\n\"Tom, are you awake?\" Emma asked one Monday morning.\n\n\"I'm here,\" Tom said. He came in slowly with his eyes half-closed.\n\n\"We have a busy day today. Please hit the ground running,\" Emma said.\n\nTom laughed. \"OK, OK. I'll start working now.\"\n\nAnd he did. He washed the cups, carried the milk, and wrote the day's menu on the board.\n\nThat last month, Emma had made a new drink. She called it \"The Golden Drop.\" It was coffee with honey, a little cinnamon, and warm milk. At first, only a few people tried it. Then a famous food writer came to the café. He wrote about The Golden Drop on the internet. After that, everything changed.\n\nChapter 2: Busy Days\n\nThe next week, Emma's sales went through the roof. People came from other towns. They stood in a long line outside the door. Some people waited for thirty minutes for one cup.\n\n\"This is crazy!\" Tom said. \"We can't make coffee fast enough!\"\n\n\"I know,\" Emma said. \"But it's good for us. We can finally pay for a new coffee machine.\"\n\nEmma was very happy, but she was also very tired. She worked from six in the morning to nine at night. She didn't sleep enough. She didn't eat enough.\n\nOne afternoon, a tall man in a grey suit came into the café. He didn't stand in the line. He walked straight to Emma.\n\n\"Are you Emma Brown?\" he asked.\n\n\"Yes. Can I help you?\"\n\n\"My name is Richard Grant. I own the big hotel on Main Street. I want to buy your recipe for The Golden Drop. I will pay you ten thousand dollars.\"\n\nEmma was surprised. Ten thousand dollars was a lot of money. But The Golden Drop was hers. It was her idea.\n\n\"Sorry, Mr. Grant,\" she said. \"It's not for sale.\"\n\nMr. Grant smiled, but his eyes were cold. \"Think about it,\" he said. \"Everyone has a price.\" Then he left.\n\nTom watched him go. \"I don't like that man,\" he said.\n\nChapter 3: Bad News\n\nTwo days later, Emma got sick. She had a high fever, and her body hurt everywhere. The doctor told her to stay in bed for a week.\n\n\"But the café!\" Emma said. \"Who will make the coffee?\"\n\n\"I will,\" Tom said. \"Don't worry. I'll pick up the slack. You need to rest.\"\n\nEmma didn't believe him at first. But she had no alternative. She gave Tom the keys and the recipe book.\n\nFor three days, Tom worked very hard. He opened the café early and closed it late. He made hundreds of cups of The Golden Drop. Emma was proud of him.\n\nThen, on Thursday night, Emma's phone rang. It was Tom. His voice was shaking.\n\n\"Emma… something terrible happened.\"\n\n\"What? What's wrong?\"\n\n\"Mr. Grant is dead. The police say it was murder. And… they think I did it.\"\n\nEmma sat up in bed. Her heart was beating fast. She started to panic. \"What? Why do they think such a thing?\"\n\n\"He came to the café tonight after closing. He wanted the recipe again. We argued. I told him to leave. Then, one hour later, someone found him dead in the street behind the café. The police say I was the last person to see him.\"\n\n\"Where are you now?\"\n\n\"At the police station. Emma, I didn't murder anyone. I promise.\"\n\n\"I know, Tom. I believe you. Don't panic. I'll help you.\"\n\nChapter 4: The Police Station\n\nThe next morning, Emma still had a fever, but she got up anyway. She put on her coat and went to the police station.\n\nA detective met her. Her name was Detective Kim. She was a short woman with serious eyes.\n\n\"Your brother is in a lot of trouble,\" Detective Kim said. \"We found Mr. Grant's wallet in your café. And there was a broken cup next to his body. It was a cup from your café.\"\n\n\"That doesn't mean Tom did it,\" Emma said. \"Many people take our cups home.\"\n\n\"Maybe. But Tom and Mr. Grant argued that night. People heard them shouting. If we can't find another person, your brother could go to prison for a very long time.\"\n\nEmma felt cold. Prison. Her little brother in prison.\n\n\"Can I see him?\" she asked.\n\n\"You have the right to see him for ten minutes,\" the detective said.\n\nTom looked tired and scared. He sat at a small table.\n\n\"Tom, tell me everything,\" Emma said. \"Don't forget any details.\"\n\nTom thought for a moment. \"After Mr. Grant left, I cleaned the café. Then I went home. That's all. Oh, wait… there was one strange thing. When I was cleaning, I saw a woman outside the window. She was watching the café. She had red hair and a green coat.\"\n\n\"Did you see her face?\"\n\n\"Not clearly. But she was there for a long time.\"\n\nChapter 5: The Clue\n\nEmma went back to the café. It was closed, and police tape was on the door. But she still had her own key, and the police had already finished their work inside.\n\nShe walked around slowly. She looked at everything. The tables. The chairs. The coffee machine. Nothing seemed strange.\n\nThen she saw something on the floor near the back door. It was a small drop of something brown and shiny. She bent down and smelled it.\n\nHoney. Cinnamon. And something else… something bitter.\n\n\"This isn't my recipe,\" she said quietly.\n\nShe looked at the floor again. There were more drops. They made a line between the back door and the street behind the café.\n\nEmma remembered something. Last month, a woman came to the café many times. She always ordered The Golden Drop. She always asked many questions. \"What do you put in it? How much honey? What kind of milk?\" She had red hair.\n\nEmma's eyes went wide. She called Detective Kim right away.\n\nChapter 6: The Truth\n\nThat evening, Detective Kim and two police officers went to the big hotel on Main Street. They found the woman with red hair in the hotel kitchen. Her name was Laura Price. She was the head chef at Mr. Grant's hotel.\n\nAt first, Laura said nothing. But when the police showed her the green coat with brown drops on it, she started to cry.\n\n\"He was going to fire me,\" she said. \"Mr. Grant wanted The Golden Drop for his hotel. He told me to copy the recipe. I tried for weeks, but I couldn't do it. He said I was useless. He said I would lose my job and he would tell everyone I was a bad chef.\"\n\n\"So what happened that night?\" Detective Kim asked.\n\n\"I followed him to the café. I had a cup of my own coffee with me. I wanted to show him that my recipe was good enough. But he laughed at me. He took the cup and threw it on the ground. We fought. I pushed him… and he fell and hit his head. I didn't plan it. I just… I panicked. I took a cup from the café and left it next to him. I wanted the police to think of the café, not of me.\"\n\nDetective Kim was quiet for a moment. \"And the wallet?\"\n\n\"I put it through the café's mail slot. I'm so sorry.\"\n\nChapter 7: A New Start\n\nThe next day, the police let Tom go. Emma was waiting for him outside the station. When he saw her, he ran to her and hugged her.\n\n\"Thank you,\" he said. \"You saved me.\"\n\n\"No,\" Emma said. \"We saved each other. You worked so hard when I was sick. I fully trust you now.\"\n\nA week later, the café opened again. Emma was fully healthy now. More people than ever came. The story was in all the newspapers. Everyone wanted to try \"the coffee that solved a murder.\"\n\nSales went through the roof again. But this time, Emma was smarter. She hired two new workers, and she made Tom the manager.\n\n\"Me? The manager?\" Tom said.\n\n\"Yes. You showed me you can do it,\" Emma said. \"And I need some time to rest.\"\n\nOn the first morning, Tom arrived at five-thirty, half an hour before Emma.\n\n\"Wow,\" Emma said. \"You really hit the ground running today.\"\n\nTom smiled. \"Of course. I'm the manager now.\"\n\nEmma laughed and made two cups of The Golden Drop. They sat between the window and the counter, and watched the sun come up over Hill Street.\n\nIt was the most beautiful morning of the year.\n\nThe End\n\nWord List（ターゲット語句）\n\ngo through the roof（句動詞・自動詞）一気に上がる\n\nhit the ground running（句動詞・自動詞）しっかり取り組む、すぐに勢いよく始める\n\npick up the slack（句動詞・他動詞＋目的語）代わりを務める、穴を埋める\n\nfully（adv）完全に、十分に\n\nmurder（VT）殺害する（本文では N「殺人」としても使用）\n\ndrop（N）しずく\n\nalternative（adj）代わりの（本文では N「代わりの手段」として使用）\n\nmost（adv）最も\n\npanic（VI）パニックになる\n\nsuch（限定詞）そのような\n\nprison（N）刑務所\n\nlast（adj）最後の、この前の\n\nright（N）権利\n\nany（限定詞）いくらかの、少しも\n\nlong（adv）長く\n\nbetween（prep / adv）〜の間に（本文では前置詞として使用）",
     bold: {"1":[[168,172]],"5":[[34,56]],"8":[[5,9],[70,74]],"9":[[28,49]],"23":[[39,56]],"24":[[49,60]],"29":[[42,48]],"30":[[63,68],[95,99]],"31":[[205,209]],"33":[[39,45]],"34":[[35,40]],"39":[[135,141],[153,157]],"40":[[16,22],[46,52]],"42":[[14,19]],"44":[[52,55]],"47":[[38,42]],"50":[[71,75]],"53":[[71,78]],"54":[[106,110]],"65":[[77,82]],"66":[[46,51]],"67":[[6,27]],"71":[[30,52]],"73":[[45,49],[60,67]],"74":[[11,15]],"75":[[0,7]]} },
   { id:"sample-corner-cafe", title:"The Small Café on the Corner", genre:"self", at:Date.parse("2026-11-08T00:00:00Z"),
+    cover:"covers/sample-corner-cafe.jpg", coverW:600, coverH:900,
     text: "A CEFR A2+ Graded Reader · 10 chapters, about 1,600 words\n\nChapter 1: A Rainy Saturday\n\nMy name is Ken. I am twenty-four years old, and I work in an office in a small town. My job is not bad, but it is not exciting. Every day, I sit at the same desk and do the same work. Sometimes I ask myself, \"Is this really my life?\"\n\nThis story started on a rainy Saturday last spring.\n\nThat morning, my mother asked me to do an errand. \"Can you buy some bread and send this letter at the post office?\" she said. I took my umbrella and walked into town.\n\nAfter I sent the letter, the rain became very heavy. I looked around and saw a small café on the corner of the street. I walked down that street almost every week, but I didn't notice it before. It had a wooden door and a little green sign. The sign said, \"Hana Coffee.\"\n\n\"Why not?\" I thought, and I opened the door.\n\nChapter 2: The Barista\n\nInside, the café was warm and quiet. It smelled of coffee and fresh bread. There were only six tables. An old man was reading a newspaper by the window.\n\nA young woman stood behind the counter. She was the barista. She had short hair and a kind smile.\n\n\"Good morning!\" she said. \"Please sit anywhere.\"\n\nI looked at the menu on the wall. I didn't know much about coffee. At home, I only had instant coffee.\n\n\"Um... which one is good?\" I asked.\n\nShe smiled and pointed at the menu. \"This one. It's our house blend. It's not too strong, and it's a little sweet.\"\n\n\"OK, I'll have that, please.\"\n\nThe price was reasonable. It was only 400 yen. I thought it would be more expensive, because the café looked so nice.\n\nShe made the coffee slowly and carefully. I watched her hands. She weighed the beans, ground them, and poured hot water in small circles. It looked like a little show.\n\nWhen I drank it, I was surprised. It was so different from my instant coffee. It was soft and warm, and it tasted a little like chocolate.\n\n\"This is really good,\" I said.\n\n\"Thank you,\" she said. \"I roast the beans myself.\"\n\nI've been interested in coffee ever since.\n\nChapter 3: Her Own Café\n\nHer name was Mia. She was twenty-eight. She told me that Hana Coffee was her own café.\n\n\"I opened it two years ago,\" she said. \"Before that, I worked at a big coffee chain in Tokyo for five years.\"\n\n\"Why did you open your own café?\" I asked.\n\nMia thought for a moment. \"At the big chain, I made the same drinks every day, very fast. I wanted to make coffee more slowly and talk with people. That's the point of a café for me. It's not only about coffee. It's about people.\"\n\nI liked that idea. I didn't say it, but I felt a little jealous. She was doing something she loved. I wasn't.\n\nWhen I went home, I only had a bag of bread and an empty feeling. But I also had a new idea in my head.\n\nChapter 4: Going Back\n\nThe next Saturday, I went back to Hana Coffee. I went the Saturday after that, too. Soon, it became my favorite place.\n\nEvery week, Mia taught me something new about coffee. She showed me different beans from Ethiopia, Brazil, and Colombia.\n\n\"Smell this one,\" she said one day. \"What do you think?\"\n\n\"Um... flowers?\" I said.\n\n\"Yes! That's right. Ethiopian beans often smell like flowers.\"\n\nI was happy. I felt like a student again.\n\nOne day, I asked her, \"Is it difficult to make good coffee?\"\n\n\"Not so difficult,\" she said. \"The main point is to be careful. Use fresh beans, use the right water, and don't hurry.\"\n\nChapter 5: Too Tired\n\nBut my life was not easy. My office was very busy that summer. I worked late almost every night. When I got home, I was too tired to cook dinner. I often ate convenience store food.\n\nOn weekends, I was too tired to go out. For three weeks, I didn't go to Hana Coffee. I just slept.\n\nOne Sunday, I felt bad. \"I miss that coffee,\" I thought. \"And I miss talking with Mia.\"\n\nSo I went. When I opened the door, Mia looked up and smiled.\n\n\"Ken! Where were you? I was worried.\"\n\n\"Sorry,\" I said. \"Work was crazy. I was too busy to come.\"\n\nShe made me a coffee and sat down at my table. The café was empty that afternoon.\n\n\"Are you OK?\" she asked. \"You look tired.\"\n\nI told her about my job. I said I didn't like it very much. I said I wanted to do something different, but I didn't know what.\n\nMia listened. Then she said, \"What do you like, Ken?\"\n\nI pointed at my cup. \"This. I like this.\"\n\nShe laughed. \"Coffee?\"\n\n\"Yes. I want to learn more. Maybe someday I want to be a barista too.\"\n\nChapter 6: A Small Step\n\nMia looked at me for a long time. Then she said, \"I need some help on Sunday mornings. It's my busiest time. Do you want to work here? Just a few hours. The pay is small, but it's reasonable.\"\n\nI couldn't believe it. \"Really? But I don't have any experience.\"\n\n\"That's OK. At least you are interested. And at least you are kind to people. That's more important.\"\n\nI said yes.\n\nThe first Sunday was very hard. I made many mistakes. I dropped a cup. I put too much milk in a latte. One customer asked for a hot coffee, and I gave her an iced coffee.\n\n\"Sorry, sorry!\" I said again and again.\n\nAfter work, I sat down. I was too embarrassed to look at Mia.\n\nBut she just smiled. \"Ken, on my first day in Tokyo, I broke three cups. You only broke one. That's good!\"\n\nI laughed. I felt better.\n\nChapter 7: Learning\n\nEvery Sunday, I worked at Hana Coffee. I learned how to use the machine. I learned how to make milk foam. I learned how to talk with customers.\n\nSome customers came every week. There was Mr. Tanaka, the old man with the newspaper. He always ordered the same thing: a black coffee and a piece of toast. There was also a young mother with a baby. She only had thirty minutes for herself every Sunday, so she always came at ten and left at ten-thirty.\n\n\"For some people, this café is a special place,\" Mia told me. \"Maybe it's the only quiet time in their week.\"\n\nI understood. Hana Coffee was my special place too.\n\nI still worked at my office from Monday to Friday. It was still busy. But now I had something to look forward to. Mondays were hard, but Sunday was always coming.\n\nChapter 8: A Big Question\n\nOne evening in winter, Mia called me.\n\n\"Ken, I have some news. I want to open a second café in the next town. It will be small, but I can't be in two places. I need someone to run it.\"\n\nMy heart beat fast.\n\n\"Do you mean... me?\"\n\n\"Yes. You've learned a lot this year. And the customers like you.\"\n\nI didn't know what to say. It was a big decision. If I quit my office job, I would get less money. My parents might worry.\n\n\"Can I think about it?\" I asked.\n\n\"Of course. Take your time.\"\n\nThat night, I was too excited to sleep. I thought about it again and again.\n\nThe next day, I talked with my parents. My father was quiet for a while. Then he said, \"What do you really want to do?\"\n\n\"I want to make coffee,\" I said. \"I want to make people happy, like Mia does.\"\n\nMy father nodded. \"Then do it. You're young. At least try.\"\n\nMy mother smiled. \"And I'll come every week for coffee. But I want a family discount!\"\n\nChapter 9: A New Café\n\nIn April, I quit my office job. It was scary, but I felt light, like a bird.\n\nThe new café opened in May. It was very small, with only four tables and a counter. Mia let me choose the name. I called it \"Ame Coffee,\" because everything started on a rainy day.\n\nOn the first day, I was very nervous. But many people came. Mr. Tanaka came by train from the next town. My parents came. Mia came too, and she watched me make coffee.\n\n\"Not bad,\" she said with a smile. \"Not bad at all.\"\n\nNow I make coffee every day. The money is not big, but it is reasonable, and I am happy. Sometimes it is hard. Sometimes I am tired. But it is a different kind of tired. It is a good tired.\n\nAme Coffee is not completely my own café. It is still part of Hana Coffee. But someday, I want to open my own place. That is my next dream.\n\nChapter 10: The Rain\n\nSometimes I think about that rainy Saturday. What if it was sunny that day? What if my mother didn't give me that errand? Maybe I would still be at the same desk today.\n\nLife is strange. One small step can change everything.\n\nLast week, a customer asked me, \"Why did you become a barista?\"\n\nI pointed at the window. It was raining outside.\n\n\"Because of the rain,\" I said.\n\nShe looked confused. I just smiled and gave her a cup of coffee.\n\nThat first cup at Hana Coffee changed my life. I've been happy ever since.\n\nThe End",
     bold: {"3":[[42,48]],"4":[[168,183]],"7":[[52,59]],"9":[[76,86]],"11":[[15,22]],"13":[[14,24]],"18":[[0,42]],"19":[[77,80]],"21":[[23,26]],"22":[[159,164]],"24":[[18,28]],"32":[[40,45]],"33":[[114,137]],"34":[[13,34],[57,68]],"38":[[34,56]],"43":[[2,9]],"45":[[57,64]],"46":[[180,190]],"48":[[12,20],[45,53]],"52":[[24,53]],"56":[[200,212]],"68":[[12,38]],"71":[[45,53]],"77":[[61,71]],"78":[[32,35],[106,109]],"79":[[114,120]],"81":[[54,61]],"82":[[2,9]],"85":[[47,74]]} },
   { id:"sample-winter-phones", title:"Winter, Phones, and Your Brain", genre:"self", at:Date.parse("2026-11-15T00:00:00Z"),
+    cover:"covers/sample-winter-phones.jpg", coverW:600, coverH:900,
     text: "A small book to help you use your phone less and think more clearly\n\nLevel: CEFR A2+ · about 1,500 words\n\nChapter 1: Dark Evenings\n\nIt is November. Winter is approaching. As winter approaches, the evenings come early. At five o'clock, the sky is already dark. There is less daylight every day.\n\nFrom summer to winter, the daylight hours grow shorter. In some countries in the far north, the days are shorter than six hours in December. Even in Japan, the winter sun goes down before five.\n\nOur bodies notice this change. Many people say, \"I feel tired in winter, but I don't know why.\" The answer is simple: they can feel it in their bodies and brains. Light tells the brain, \"It is day. Wake up.\" When there is less light, the brain gets a weaker message.\n\nFor some people, this is a big problem. People prone to low moods often feel sad and heavy in the dark months. Doctors call this seasonal depression. \"Seasonal\" means it comes with one season and goes away later, usually in spring. It is a real health problem. It is not \"just being lazy.\"\n\nBut here is the question of this book: what do we do on these long, dark evenings? Most of us do the same thing. We pick up our phones.\n\nChapter 2: The Phone in Your Hand\n\nThink about last night. You came home. It was cold and dark outside. You sat down and opened your phone \"just for five minutes.\" Then you looked up, and it was eleven o'clock.\n\nThis is not because you are weak. Phones are made to keep you looking. Each time you pull down the screen, you don't know what you will get. Maybe a new message. Maybe a funny video. Maybe nothing. Scientists know that a surprise prize is very strong. Casinos use the same idea.\n\nWhen your brain hopes for something good, it makes a chemical called dopamine. Dopamine makes you want more. So you check again, and again, and again.\n\nIn winter, this habit grows stronger. We stay inside more. We see fewer people. The phone becomes our only window to the world. But the phone takes more than it gives.\n\nChapter 3: What Science Says\n\nHere are three things scientists have found.\n\n1. The phone on the desk. In 2017, scientists at the University of Texas asked about 800 people to do some tests. Some people left their phones in another room. Others put their phones on the desk, face down and silent. The people with the phone in another room did best. Just having the phone near them made their brains work less well. The brain uses energy to not look at the phone.\n\n2. Light at night. At night, our brain makes a sleep chemical called melatonin. Phone screens give off strong blue light. This light tells the brain, \"It is still day!\" So the brain makes less melatonin, and we sleep later and worse. Bad sleep makes winter moods even darker.\n\n3. Jumping from one thing to another. When you stop your work to check one message, your mind does not come back right away. A researcher named Sophie Leroy found that part of your mind stays with the last thing you did. So ten quick checks can break one hour of good work into small, weak pieces.\n\nPut these three together, and the picture is clear. In winter, we have less light, more time inside, and more time on our phones. The phone takes our sleep, our thinking time, and sometimes our good mood.\n\nChapter 4: Seven Small Rules\n\nThe good news: you don't need to throw your phone away. You only need a few simple rules.\n\nSome people don't like the word regulation. It sounds like school rules. But a good personal regulation is not a cage. It is like a wall around a garden. It keeps the good things in.\n\nRule 1: Get morning light. Go outside within an hour after you wake up. Stay there for 10 to 15 minutes. Even on a cloudy day, outside light is much stronger than the light in your room. This is one of the best ways to fight seasonal low moods. Doctors also use special bright lamps to help people with seasonal depression.\n\nRule 2: Your phone sleeps outside the bedroom. Buy a cheap alarm clock. Charge your phone in the kitchen.\n\nRule 3: Out of sight. When you study or work, put your phone in another room. Remember the Texas study.\n\nRule 4: No screens one hour before bed. Read a paper book instead. Maybe an English book like this one!\n\nRule 5: Turn off sounds. Keep sound only for calls and messages from family.\n\nRule 6: Make the screen gray. Most phones have a black-and-white setting. Bright colors pull your eyes. Gray is boring, and boring is good.\n\nRule 7: Ask \"Why?\" Before you pick up your phone, ask yourself, \"Why am I doing this?\" If you have no answer, put it down.\n\nYou don't need all seven rules on the first day. Choose two. Try them for one week. Then add one more.\n\nChapter 5: Find a Real Interest\n\nRules help, but they are not enough. If you take the phone away, you need something to put in its place.\n\nAsk yourself: what is a real interest in your life? Not something you watch, but something you do. Maybe it is running, cooking, drawing, or learning English.\n\nA real interest also gives your brain dopamine, but in a slower and healthier way. You feel good after you do it, not only while you do it.\n\nEach person is different, so each answer is different. Here is a simple test. At the end of the day, which activity makes you say, \"That was a good use of my time\"? Do more of that.\n\nChapter 6: Go Where Things Are Happening\n\nLast winter, a young man named Ken felt tired and gray every evening. He spent four hours a day on his phone. One Saturday, his friend asked him to come to a convention in the city. It was a big show about outdoor sports. Ken almost said no. But he went.\n\nInside the hall, there were people talking about mountains. There was a man showing new running shoes. There were children laughing at a climbing wall. All sorts of things were going on at the same time. All sorts of people were there: young and old, people new to the sport and people with many years of experience.\n\nKen did not check his phone for three hours. He did not even think about it. On the train home, he noticed something: he felt awake. His mind felt clear and quiet.\n\nThe lesson is simple. The real world is still full of life, even in winter. When you go out, you get light, people, and new ideas. Your phone can't give you those things in the same way.\n\nChapter 7: Your Winter Plan\n\nLet's finish with a plan. Write it on paper, not on your phone.\n\n1. Every morning: 15 minutes of outside light.\n\n2. Every evening: phone in the kitchen after 10 p.m.\n\n3. Every week: one real-world event, like a walk with a friend, a class, or a convention.\n\n4. Each day: 30 minutes for your real interest.\n\nAs winter approaches, the daylight hours grow shorter. You can't change the sun. But you can change what you do with your hands and your eyes.\n\nPut the phone down. Look up. There is a lot going on around you.\n\nSpring will come again. When it does, you will be ready.\n\n— The End —",
     bold: {"2":[[23,37],[39,59],[142,150]],"3":[[27,54],[101,112]],"4":[[123,161]],"5":[[40,55],[129,148],[151,159]],"8":[[71,75]],"10":[[22,27]],"12":[[0,25]],"13":[[0,18]],"14":[[0,37]],"17":[[32,42],[93,103]],"18":[[0,26],[225,233],[303,322]],"19":[[0,46]],"20":[[0,21]],"21":[[0,39]],"22":[[0,24]],"23":[[0,29]],"24":[[0,18]],"27":[[29,37]],"28":[[7,15]],"29":[[0,4],[29,33]],"30":[[158,168]],"31":[[17,27],[35,42],[60,69],[76,83],[103,113],[123,131],[152,164],[177,185],[204,216]],"35":[[3,17]],"36":[[3,17]],"37":[[3,14],[78,88]],"38":[[3,12],[38,46]],"39":[[0,20],[26,53]],"40":[[29,37],[44,52]]} },
   { id:"sample-as-winter-approaches", title:"As Winter Approaches", genre:"self", at:Date.parse("2026-11-21T00:00:00Z"),
+    cover:"covers/sample-as-winter-approaches.jpg", coverW:600, coverH:900,
     text: "Chapter 1: The Daylight Hours\n\nAs winter approaches, the daylight hours grow shorter.\n\nI can feel it. My body can feel it. My brain can feel it.\n\nI am prone to seasonal depression. In the fall, it begins. In the spring, it eases.\n\nPeople prone to seasonal depression can feel it in their bodies and brains.\n\nThe millions of people estimated to have seasonal depression typically have episodes of depression that begin in the fall and ease in the spring or summer.\n\nMy episode typically begins as winter approaches.\n\nAll day, in my house, with my phone.\n\n\"How much time do you spend using your phone each day?\"\n\nThree hours. More.\n\nMy phone is estimated to cost three hours each day.\n\nHe spent all day playing video games. She spends a lot of time reading books.\n\nI spend all day feeling it in my body and in my brain.\n\nChapter 2: How About Coffee?\n\nMy phone.\n\n\"How about coffee?\"\n\n\"How about next Saturday?\"\n\n\"How about we meet at Takasaki Station?\"\n\nSaturday. Takasaki Station. The daylight hours at Takasaki Station grow shorter each day.\n\nChapter 3: Coffee\n\nTwo coffees.\n\n\"How about this one?\" — \"This one.\" — \"How about you?\"\n\n\"My episodes typically begin in the fall.\"\n\n\"And they ease?\"\n\n\"In the spring or summer, they ease.\"\n\nWe spent hours talking about our future.\n\nMy father spent his whole life working for the same company. They spent three years building their own house.\n\nThree years. A whole life.\n\n\"Estimate your winter.\" — \"My winter?\" — \"Estimate it. The daylight hours, and your time.\"\n\nChapter 4: The Past\n\nIn the fall, my brain typically begins worrying about the past.\n\n\"Don't spend too much time worrying about the past.\"\n\nI spent two hours studying English last night. Two hours, as winter approaches.\n\n\"How about trying a different way?\" A different way.\n\nChapter 5: Daylight\n\n\"How about going for a run tomorrow morning?\"\n\nMorning. The daylight hours are short, and they grow shorter.\n\nI spend about 30 minutes running every morning.\n\nMy body can feel the daylight. My brain can feel the daylight.\n\n\"I want to spend more time training at the gym.\" — \"How about taking a short break?\"\n\nEach day, 30 minutes, in the daylight. As winter approaches, I spend more time in the daylight hours.\n\nChapter 6: My Boss\n\nMy company. My boss. All day, every day.\n\n\"How about asking your boss?\" — \"My boss?\"\n\n\"How about I help you with that?\" — \"How about you call him later?\"\n\nI called him later.\n\nThe daylight hours in winter are estimated to be three hours shorter. My boss can feel it in his body and in his brain. Typically, people can.\n\nChapter 7: The Spring\n\nWe spent the weekend cleaning the house.\n\n\"How about eating ramen for lunch?\" Ramen, and coffee.\n\nI spent the afternoon walking around the city. The daylight hours were short, and I spent all of them walking.\n\nPeople prone to seasonal depression typically have episodes that begin in the fall and ease in the spring or summer.\n\nI have this. You can feel it in your body and in your brain.\n\nAs winter approaches, the daylight hours grow shorter.\n\nAnd in the spring or summer, they ease.\n\nWords（KeepGoing 1–30）\n\napproach = 近づく（自動詞）\n\ndaylight = 日光、昼の明るさ（名詞）\n\ngrow = （〜の状態に）なる（自動詞）\n\nshorter = より短い（形容詞・short の比較級）\n\nprone = （〜に）なりやすい（形容詞）\n\nseasonal = 季節の、季節による（形容詞）\n\ndepression = うつ、うつ状態（名詞）\n\nfeel = 感じる（他動詞・自動詞）\n\nbody = 体（名詞）\n\nbrain = 脳（名詞）\n\nas winter approaches = 冬が近づくにつれて（接続詞 as ＋ S V）\n\ndaylight hours = 日照時間、昼の明るい時間（名詞句）\n\ngrow shorter = だんだん短くなる（自動詞＋補語）\n\npeople prone to = 〜になりやすい人（名詞＋形容詞の後置修飾）\n\nseasonal depression = 季節性のうつ（名詞句）\n\ncan feel it = それを感じ取ることがある（助動詞＋他動詞）\n\nin their bodies and brains = 体と脳で（前置詞句）\n\ntypically = たいてい、普通は（副詞）\n\nepisode = （症状が続く）期間、ひと続きの話（名詞）\n\nbegin = 始まる、始める（自動詞・他動詞）\n\nease = 和らぐ、楽になる（自動詞）\n\nthe millions of people = 何百万もの人々（名詞句・S）\n\ntypically have = たいてい〜を経験する（副詞＋他動詞・V）\n\nepisodes of depression = うつの発症期間（名詞句・O）\n\nthat begin in the fall = 秋に始まる〜（関係代名詞節）\n\nease in the spring or summer = 春か夏に和らぐ（自動詞＋前置詞句・and で並列）\n\nestimate = 〜と見積もる、推定する（他動詞）\n\nestimated to have = 〜を持つと推定される（過去分詞の後置修飾）\n\nestimated to be = 〜だと推定される（過去分詞の後置修飾）\n\nestimated to cost = 〜の費用がかかると推定される（過去分詞の後置修飾）\n\nSentences（ATSU 1–24）\n\nspend ＋ 時間 ＋ V-ing\n\nI spent two hours studying English last night. = 昨夜、英語を勉強して2時間過ごした。\n\nShe spends a lot of time reading books. = 彼女は本を読むのに多くの時間を使っている。\n\nWe spent the weekend cleaning the house. = 私たちは週末を家の掃除に費やした。\n\nHe spent all day playing video games. = 彼は一日中ゲームをして過ごした。\n\nI spend about 30 minutes running every morning. = 毎朝30分ほど走っている。\n\nThey spent three years building their own house. = 彼らは3年かけて自分たちの家を建てた。\n\nDon't spend too much time worrying about the past. = 過去のことを気にしすぎて時間を無駄にしないで。\n\nI spent the afternoon walking around the city. = 午後は街を歩き回って過ごした。\n\nHow much time do you spend using your phone each day? = 毎日どれくらいスマホを使っていますか。\n\nMy father spent his whole life working for the same company. = 父は生涯ずっと同じ会社で働いた。\n\nWe spent hours talking about our future. = 私たちは何時間も将来について話した。\n\nI want to spend more time training at the gym. = ジムでのトレーニングにもっと時間を使いたい。\n\nHow about ＋ 名詞\n\nHow about coffee? = コーヒーはどう。\n\nHow about this one? = これはどう。\n\nHow about next Saturday? = 次の土曜日はどう。\n\nHow about you? = あなたはどう。\n\nHow about ＋ V-ing\n\nHow about going for a run tomorrow morning? = 明日の朝、走りに行かない。\n\nHow about eating ramen for lunch? = お昼にラーメンを食べない。\n\nHow about taking a short break? = ちょっと休憩しない。\n\nHow about trying a different way? = 違うやり方を試してみない。\n\nHow about asking your boss? = 上司に聞いてみたら。\n\nHow about ＋ S ＋ V\n\nHow about we meet at Takasaki Station? = 高崎駅で会うのはどう。\n\nHow about I help you with that? = それ、手伝おうか。\n\nHow about you call him later? = 後で彼に電話したら。",
     bold: {"0":[[0,20],[26,40],[41,53]],"1":[[2,13],[18,22],[23,34],[39,44],[45,56]],"2":[[5,10],[14,33],[51,57],[77,82]],"3":[[0,15],[16,35],[36,47],[48,74]],"4":[[0,22],[23,40],[41,60],[61,75],[76,98],[99,121],[126,154]],"5":[[3,10],[11,20],[28,48]],"7":[[1,54]],"9":[[12,29]],"10":[[0,37],[38,77]],"11":[[16,23],[33,37],[48,53]],"13":[[1,18]],"14":[[1,25]],"15":[[1,39]],"16":[[32,46],[67,79]],"18":[[1,20],[39,53]],"19":[[4,12],[13,22]],"20":[[10,14]],"21":[[31,35]],"22":[[0,40]],"23":[[0,60],[61,109]],"25":[[1,9],[59,73]],"26":[[16,21],[22,31]],"27":[[1,51]],"28":[[0,46],[58,78]],"29":[[1,34]],"30":[[1,44]],"31":[[13,27],[48,60]],"32":[[0,47]],"33":[[3,7],[12,16],[21,29],[34,39],[44,48],[53,61]],"34":[[1,47],[52,83]],"35":[[29,37],[39,59],[86,100]],"37":[[1,28]],"38":[[1,32],[37,66]],"40":[[4,18],[33,48],[61,68],[78,89],[97,101],[113,118],[120,129]],"41":[[0,40]],"42":[[1,34]],"43":[[0,46],[51,65]],"44":[[0,15],[16,35],[36,50],[51,59],[60,82],[87,115]],"45":[[17,28],[37,41],[54,59]],"46":[[0,20],[26,40],[41,53]],"47":[[34,38]],"49":[[0,8]],"50":[[0,8]],"51":[[0,4]],"52":[[0,7]],"53":[[0,5]],"54":[[0,8]],"55":[[0,10]],"56":[[0,4]],"57":[[0,4]],"58":[[0,5]],"59":[[0,20]],"60":[[0,14]],"61":[[0,12]],"62":[[0,15]],"63":[[0,19]],"64":[[0,11]],"65":[[0,26]],"66":[[0,9]],"67":[[0,7]],"68":[[0,5]],"69":[[0,4]],"70":[[0,22]],"71":[[0,14]],"72":[[0,22]],"73":[[0,22]],"74":[[0,28]],"75":[[0,8]],"76":[[0,17]],"77":[[0,15]],"78":[[0,17]],"81":[[0,46]],"82":[[0,39]],"83":[[0,40]],"84":[[0,37]],"85":[[0,47]],"86":[[0,48]],"87":[[0,50]],"88":[[0,46]],"89":[[0,53]],"90":[[0,60]],"91":[[0,40]],"92":[[0,46]],"94":[[0,17]],"95":[[0,19]],"96":[[0,24]],"97":[[0,14]],"99":[[0,43]],"100":[[0,33]],"101":[[0,31]],"102":[[0,33]],"103":[[0,27]],"105":[[0,38]],"106":[[0,31]],"107":[[0,29]]} },
   { id:"sample-productive-days-nyc", title:"Productive Days in NYC", author:"Elliot Choy", genre:"essay", at:Date.parse("2026-11-22T00:00:00Z"),
+    cover:"covers/sample-productive-days-nyc.jpg", coverW:600, coverH:900,
     text: "Chapter 1: The Cafe\n\nAll right, it's a little past 7:30 right now. I'm headed to a cafe. I usually try to get to a cafe by 7:30, but we're running a little bit late today.\n\nI've been getting up pretty early and i just need to get out of the house in the morning. If I don't, I just get really tired just being in my apartment. So, recently been hitting up cafes.\n\nIt's just nice to have like a little commute. Pretty busy day today. So, I'm going to try to sneak in a few hours of work right now. I am excited for this coffee.\n\nChapter 2: The Javits Center\n\nAll right, I am headed to the Javits Center right now because there is a convention going on there. It's a textile convention for like clothing, fabrics, and all sorts of fabrics.\n\nMy friend Vivek is there right now and he has an extra pass and that's a good thing because I honestly didn't know that this was happening today, but he texted me and he was like, \"You should come through.\"\n\nYou just never know what you can find at these conventions. Sometimes it's a complete bust. Sometimes you find your next supplier.\n\nAnd yeah, I've been to a handful over the years. Gone to Vegas for some. A lot of them are here in New York. They're pretty useful. So going to go right now.",
     bold: {} },
   { id:"sample-broken-clock", title:"The Broken Clock", genre:"fantasy", at:Date.parse("2026-12-06T00:00:00Z"),
+    cover:"covers/sample-broken-clock.jpg", coverW:600, coverH:900,
     notes: "## ① 分詞の形容詞的用法（13）\n\ntired / broken / sleeping under the desk / spilled / talking / written in English / shining / filled with clocks / Ticking / wearing a red hat / hidden in his hat / sleeping / frozen\n\n## ② 独立不定詞（8）\n\nTo be honest / To tell the truth / Strange to say / Needless to say / To begin with / so to speak / To make matters worse / To be sure\n\n## ③ too + adj + to V（4）\n\ntoo old to fix / too long to read / too sad to work / too small to dance in\n\n## ④ adj + enough to V（3）\n\nsurprised enough to drop / brave enough to open / happy enough to dance\n\n## ⑤ 疑問詞＋不定詞（6）\n\nwhat to do / where to go / when to wind / which hole to use / who to ask / what to say",
     text: "Chapter 1\n\nTom was a tired office worker.\n\nOne morning, he found a broken clock on his desk.\n\nTo be honest, he didn't know what to do with it.\n\nThe clock was too old to fix.\n\nA cat sleeping under the desk opened one eye.\n\n\"To tell the truth, that clock is mine,\" said the cat.\n\nTom was surprised enough to drop his coffee.\n\nThe spilled coffee ran across the floor.\n\n\"Strange to say, you are a talking cat,\" Tom said.\n\n\"Needless to say, I am a smart cat,\" the cat answered.\n\nChapter 2\n\nThe cat had a small bag.\n\nIn the bag, there was a letter written in English.\n\nThe letter was too long to read in one minute.\n\n\"To begin with, tell me where to go,\" Tom said.\n\nThe cat pointed at a shining door in the wall.\n\nTom was brave enough to open it.\n\nBehind the door, there was a room filled with clocks.\n\nTicking clocks covered every wall.\n\nAn old man wearing a red hat sat in the middle.\n\n\"I am, so to speak, the doctor of clocks,\" the old man said.\n\nTom showed him the broken clock.\n\n\"Hmm. This clock is too sad to work,\" the old man said.\n\n\"Sad? A clock?\" Tom said.\n\n\"Yes. Nobody knows when to wind it.\"\n\nChapter 3\n\nThe old man gave Tom a key hidden in his hat.\n\nThe clock had three holes.\n\nTom didn't know which hole to use.\n\nTo make matters worse, the cat fell asleep.\n\nTom didn't know who to ask.\n\nThen the sleeping cat said, \"The middle one.\"\n\nTom turned the key. The frozen hands moved again.\n\n\"To be sure, it is a happy clock now,\" the old man said.\n\nTom was happy enough to dance.\n\nBut the room was too small to dance in.\n\nStrange to say, his dance broke three more clocks.\n\nTom looked at the broken clocks.\n\nHe didn't know what to say.",
     bold: {"0":[[10,15]],"1":[[24,30]],"2":[[0,12],[29,39]],"3":[[14,28]],"4":[[6,29]],"5":[[1,18]],"6":[[8,32]],"7":[[4,11]],"8":[[1,15],[27,34]],"9":[[1,16]],"11":[[31,49]],"12":[[15,31]],"13":[[1,14],[24,35]],"14":[[21,28]],"15":[[8,28]],"16":[[34,52]],"17":[[0,7]],"18":[[11,28]],"19":[[7,18]],"20":[[19,25]],"21":[[20,35]],"23":[[19,31]],"24":[[27,44]],"26":[[16,33]],"27":[[0,21]],"28":[[16,26]],"29":[[9,17]],"30":[[24,30]],"31":[[1,11]],"32":[[8,29]],"33":[[17,38]],"34":[[0,14]],"35":[[18,24]],"36":[[15,26]]} },
   { id:"sample-rooms-music", title:"Rooms With the Music Playing", genre:"essay", at:Date.parse("2026-12-13T00:00:00Z"),
+    cover:"covers/sample-rooms-music.jpg", coverW:600, coverH:900,
     text: "I learned that the house I grew up in was never really mine.\n\nThe man I talked to at the station.\n\nThe woman I waited for in the rain.\n\nThe song I fell asleep to.\n\nI always leave a room with the radio playing.\n\nShe always left the house with the door open.\n\nDon't walk into the night with your coat open, though.\n\nDon't say goodbye with your eyes wet, though.\n\nI learned that the letter I wrote to her was still in my pocket.\n\nWhat I need you to do, my love, is to recognize that if you found this road before, you can find it again.\n\nWhat I need you to do is to believe that if you sang once, you can sing again.\n\nI learned that the town we lived in was still there.\n\nI always leave this town with the music playing.",
     notes: "## 使った文法\n\n① 関係代名詞 what（「〜すること・もの」）。What I need you to do is to V\n\n② 接続詞 that（名詞節）。I learned that S V\n\n③ 前置詞＋関係代名詞。関係代名詞を省き、前置詞を後ろに残す形。the house I grew up in ／ the man I talked to ／ the song I fell asleep to\n\n④ 付帯状況の with（with ＋ O ＋ 形容詞）。with the door open\n\n⑤ 付帯状況の with（with ＋ O ＋ 現在分詞）。with the radio playing\n\n## 和訳と使った型\n\nI learned that the house I grew up in was never really mine.\n自分が育った家は、本当は一度も自分のものではなかったと知った。［②＋③］\n\nThe man I talked to at the station.\n駅で話した男。［③］\n\nThe woman I waited for in the rain.\n雨の中で待った女。［③］\n\nThe song I fell asleep to.\n聴きながら眠りに落ちた歌。［③］\n\nI always leave a room with the radio playing.\n僕はいつもラジオをつけたまま部屋を出る。［⑤］\n\nShe always left the house with the door open.\n彼女はいつもドアを開けたまま家を出た。［④］\n\nDon't walk into the night with your coat open, though.\nでも、コートの前を開けたまま夜に出ていかないで。［④］\n\nDon't say goodbye with your eyes wet, though.\nでも、目を濡らしたままさよならを言わないで。［④］\n\nI learned that the letter I wrote to her was still in my pocket.\n彼女に書いた手紙が、まだポケットに入っていたと知った。［②＋③］\n\nWhat I need you to do, my love, is to recognize that if you found this road before, you can find it again.\nねえ、分かってほしい。前にこの道を見つけられたなら、また見つけられるって。［①］\n\nWhat I need you to do is to believe that if you sang once, you can sing again.\n信じてほしい。一度歌えたなら、また歌えるって。［①］\n\nI learned that the town we lived in was still there.\n僕たちが住んでいた町が、まだそこにあると知った。［②＋③］\n\nI always leave this town with the music playing.\n僕はいつも音楽を流したまま、この町を出ていく。［⑤］",
     bold: {} },
   { id:"sample-by-time", title:"I've been ~ by time.", genre:"essay", at:Date.parse("2026-12-18T00:00:00Z"),
+    cover:"covers/sample-by-time.jpg", coverW:600, coverH:900,
     text: "Chapter 1: Nine O'Clock\n\nI try to get to the café by nine on weekends.\n\nNot at nine. By nine. There is a difference, and for a long time I did not hear it.\n\nThe café opens at eight. If I get there by nine, the window seat is still free. If I get there at nine thirty, it is gone, and the morning goes somewhere else.\n\nSo the sentence in my head is always the same shape. I try to get to the café by nine. I try to get to the station by seven thirty. I try to get to the gym by six.\n\nA shape is a useful thing to own. You can put almost any morning inside it.\n\nChapter 2: Ten Minutes\n\nAt work I try to get to the meeting room by eight fifty.\n\nThe meeting starts at nine. Ten minutes is not much. It is enough to sit down, open the laptop, and stop being a person who is running.\n\nMy old habit was to arrive at nine exactly. On paper that is not late. In the room it is late, because everyone else has already started.\n\nBy eight fifty, I am early. At nine, I am last. Same clock, different word.\n\nChapter 3: Before It Gets Crowded\n\nOn the mountain the word matters most.\n\nI try to get to the trailhead by six, before it gets crowded. After seven the parking is full, and the first hour of the path is a line of people.\n\nBy six, the air is still cold and the path is mine.\n\nHere, \"by\" is a door that closes. It is not \"until.\" I am not standing at the trailhead until six. I am there before it shuts.\n\nChapter 4: A Shape That Holds\n\nI have been doing this for about a year now.\n\nI've been getting to the café by nine. I've been getting to the gym by six. I've been getting to the trailhead by six, and the mountain has been quiet every time.\n\nNothing about my life got faster. I did not learn to do more in a day. I only moved the edge of things ten minutes earlier, and then stood on the inside of it.\n\nThat is the whole trick, and it fits in one sentence.\n\nI try to get to a place by a time.",
     notes: "## この本の型\n\nI try to get to a ~ by 時間.\n〜時までに…に着くようにしている。\n\n## 例文\n\nI try to get to a café by 9 a.m. on weekends.\n週末は朝9時までにカフェに着くようにしている。\n\nI try to get to a meeting room by 8:50.\n8時50分までに会議室に着くようにしている。\n\nI try to get to a station by 7:30 to catch the train.\n電車に乗るために7時半までに駅に着くようにしている。\n\nI try to get to a gym by 6 p.m. after work.\n仕事のあと、夕方6時までにジムに着くようにしている。\n\nI try to get to a trailhead by 6 a.m. before it gets crowded.\n混む前に、朝6時までに登山口に着くようにしている。\n\n## ポイント\n\nget to：句動詞で「〜に着く・到着する」という意味です。get はここでは自動詞として使われ、to の後ろに場所がきます。\n\nby：前置詞で「〜までに」という意味です。締め切りの時刻を表します。「〜までずっと」を表す until とは違います。本文の第3章が、この by と until の違いそのものの話になっています。\n\na と the：特定の場所を言うときは the（the station、the gym）の方が自然です。「どこかの〜」と言うときだけ a を使います。本文では決まった場所をすべて the にしてあり、型そのものを言う最後の一文 I try to get to a place by a time. だけ a にしてあります。\n\n## 題名の形\n\nI've been getting to the café by nine.\nずっと、9時までにカフェに着くようにしてきた。\n\n現在完了進行形で、「前からいまもずっと続けている」を表します。題名の I've been ~ by time. はこの形です。本文では第4章でまとめて出てきます。try to get to（これからも心がける）から I've been getting to（ずっとそうしてきた）へ移ると、同じ習慣を別の角度から言えます。",
     bold: {} },
   { id:"sample-ten-rings", title:"The Ten Rings and Me", genre:"adventure", at:Date.parse("2027-01-01T00:00:00Z"),
-    cover:"covers/the-ten-rings.jpg", coverW:1074, coverH:258,
+    cover:"covers/sample-ten-rings.jpg", coverW:600, coverH:900,
     notes: "## 語注（本文の太字 22 か所）\n\nnormal = ふつうの、ありふれた（形容詞）\n\nfight scene = 戦闘シーン、アクションの場面（名詞句）\n\nvillain = 悪役、敵役（名詞・可算）\n\nglow = （やわらかく）光る、輝く（自動詞）\n\nthey = それらは（代名詞）※1 回目は the rings、2 回目は small monsters を指す\n\nfeel sorry for someone = 〜を気の毒に思う（動詞フレーズ・feel は他動詞／sorry は形容詞）\n\nthe Dweller-in-Darkness = 闇に棲むもの（固有名詞）※dweller は「住む者」、動詞 dwell は自動詞\n\nfly out = 飛び出してくる（句動詞・自動詞）\n\nsteal = 〜を盗む、奪う（他動詞／steal - stole - stolen）\n\nsoul = 魂（名詞・可算）※本文は複数形 souls\n\nforgive = 〜を許す（他動詞／forgive - forgave - forgiven）\n\npass ~ down = 〜を受け継がせる、次の代に譲る（句動詞・他動詞）※目的語は down の前でも後ろでもよい\n\nattach to ~ = 〜にくっつく、取り付く（句動詞・自動詞）※attach は「〜を取り付ける」の他動詞でも使う\n\nfreeze = 凍る、凍りつく（自動詞／freeze - froze - frozen）\n\nget goosebumps = 鳥肌が立つ（動詞フレーズ・get は他動詞／goosebumps は名詞・常に複数形）\n\ndefeat = 〜を倒す、打ち負かす（他動詞）\n\ntheme song = 主題歌（名詞句）\n\nsoundtrack = サウンドトラック、劇中で流れる音楽（名詞・可算）\n\nsurprised = 驚いて（形容詞）※be surprised で「驚く」、驚かせる側は surprising\n\nsequel = 続編（名詞・可算）※前の話は prequel\n\n## 数えかた\n\n太字は 22 か所。they / They は同じ語を 2 回、pass ~ down は passes と down の 2 か所に分かれているので、語注は 20 項目になります。",
     text: "Yesterday, I watched a movie about Shang-Chi.\n\nShang-Chi lives in America. He has a normal job. One day, bad men attack him on a bus. He is very strong! I love this fight scene.\n\nHis father is the villain. He has ten rings. The rings glow blue, and they give him power. But he is sad. His wife is dead, and he misses her. I feel sorry for him.\n\nOne day, he hears her voice. \"Help me,\" it says. But it is not his wife. It is a monster, the Dweller-in-Darkness.\n\nThe father opens a big gate. Small monsters fly out. They steal people's souls. Then the huge monster comes.\n\nThe father saves Shang-Chi. He looks at his son. I think he forgives him. He passes the rings down to his son, and then he dies.\n\nThe rings attach to Shang-Chi's arms. Water freezes in the air. I get goosebumps! Shang-Chi defeats the monster.\n\nThen the theme song starts. Later, I listen to the soundtrack at home. I hear Rich Brian, and I am surprised. I love his music!\n\nNow I am waiting for the sequel. I want to see Shang-Chi again.",
     bold: {"1":[[37,43],[118,129]],"2":[[18,25],[55,59],[70,74],[145,159]],"3":[[94,113]],"4":[[44,51],[53,57],[58,63],[73,78]],"5":[[60,68],[77,83],[94,98]],"6":[[10,19],[44,51],[66,80],[92,99]],"7":[[9,19],[51,61],[99,108]],"8":[[25,31]]} }
@@ -3723,16 +3773,22 @@ async function coverSamples(list){
     if(!list.some(b=>b.id===s.id)) continue;
     let have=null;
     try{ have = await DB.cover(s.id); }catch(e){ continue; }
-    if(have && have.blob) continue;
+    // src は「この表紙の出どころ」の控え。"user" は自分で選んだ写真なので触らない。
+    // 控えが無いものは、控えを持つ前にこちらが入れたぶんなので入れ替える。
+    if(have && have.blob){
+      if(have.src === "user") continue;
+      if(have.src === s.cover) continue;
+    }
     try{
       const res = await fetch(s.cover, {cache:"force-cache"});
       if(!res.ok) continue;
       const blob = await res.blob();
       if(!blob || blob.size < 256) continue;
-      await DB.coverPut({ id:s.id, blob:blob, type:blob.type||"image/jpeg",
+      await DB.coverPut({ id:s.id, blob:blob, type:blob.type||"image/jpeg", src:s.cover,
                           px: isFinite(s.coverX)?s.coverX:50,
                           py: isFinite(s.coverY)?s.coverY:50,
                           w: s.coverW||0, h: s.coverH||0, updated:s.at||Date.now() });
+      dropCoverURL(s.id);          // 差し替えたときに、古い URL を残さない
       out.push(s.id);
     }catch(e){}
   }
