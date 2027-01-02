@@ -192,12 +192,15 @@ button{background:none;border:0;cursor:pointer}
 .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 /* 表紙がまだ無い本。ジャンル色の地に題名を置いて、1 冊として成り立たせる */
 .cv .fb{
-  position:absolute;inset:0;display:flex;align-items:flex-end;padding:11% 9%;
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
+  align-items:stretch;padding:11% 9%;
   background:linear-gradient(162deg,
     color-mix(in srgb,var(--c) 74%,#0b0c12) 0%,
     color-mix(in srgb,var(--c) 24%,#0b0c12) 58%,#0b0c12 100%);
 }
 .cv .fb b{font-family:var(--display);font-size:11px;line-height:1.2;color:#fff;font-weight:800}
+.cv .fb i{display:block;margin-top:3px;font-size:8.5px;line-height:1.25;font-style:normal;
+  color:rgba(255,255,255,.72);font-weight:600}
 /* 読んだところ。棚板より前に出す（棚板に隠れると分からなくなる） */
 .cv .pg{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.4);z-index:3}
 .cv .pg i{display:block;height:100%;background:#fff;opacity:.9}
@@ -279,6 +282,10 @@ button{background:none;border:0;cursor:pointer}
   font-size:21px;line-height:1.28;letter-spacing:0;text-transform:none;
   color:var(--tx,inherit);
 }
+.page h2 .hsub{
+  display:block;margin-top:6px;font-size:13.5px;font-weight:600;
+  letter-spacing:.02em;opacity:.72;
+}
 .page h2 .kick{
   display:block;margin-bottom:7px;font-size:12.5px;font-weight:700;font-style:normal;
   letter-spacing:.1em;text-transform:uppercase;color:var(--ch,var(--c,#FF7A18));
@@ -292,6 +299,68 @@ button{background:none;border:0;cursor:pointer}
   font-size:3.25em;line-height:.82;font-weight:600;
   padding:.03em .08em 0 0;
 }
+/* ---------- Japanese Notes の中の、英文 1 行ぶんの札 ----------
+   スマホで見るので、ふだんは 英文 → 原文ふう → やさしい の縦 3 段。
+   3 つをひとつながりの札にして、段のあいだは空けない（色が途切れない）。
+   画面が広いときだけ、同じ並びのまま横 3 列になる。
+   色は解説の中だけの色で、読書画面の紙の色には触らない。 */
+#notesBody .tri{
+  --c1:#e3edf7; --c2:#ffffff; --c3:#fff3d1; --ct:#14202b;
+  display:block;margin:0 0 13px;border-radius:13px;overflow:hidden;
+  box-shadow:0 1px 3px rgba(20,32,43,.16);color:var(--ct);
+}
+body[data-rdark="1"] #notesBody .tri{
+  --c1:#14283b; --c2:#0d1822; --c3:#2b2614; --ct:#e8eff5;
+  box-shadow:0 1px 3px rgba(0,0,0,.45);
+}
+#notesBody .tc{padding:11px 14px 12px;min-width:0}
+#notesBody .tc[data-col="0"]{background:var(--c1);padding-top:12px}
+#notesBody .tc[data-col="1"]{background:var(--c2)}
+#notesBody .tc[data-col="2"]{background:var(--c3);padding-bottom:14px}
+/* どれを読んでいるか分かるように、小さな札を付ける */
+#notesBody .tc::before{
+  content:attr(data-tag);display:block;margin:0 0 5px;
+  font-size:10.5px;font-weight:700;letter-spacing:.06em;
+  color:color-mix(in srgb,var(--ct) 52%,transparent);
+}
+#notesBody .tc p{
+  margin:0;font-size:16.5px;text-align:left;color:var(--ct);
+  overflow-wrap:break-word;word-break:normal;border:0;padding:0;
+}
+#notesBody .tc[data-col="0"] p{font-family:var(--body);line-height:1.7}
+#notesBody .tc[data-col="1"] p{font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;line-height:2.0}
+#notesBody .tc[data-col="2"] p{font-family:var(--body);line-height:1.85}
+#notesBody .tc ruby rt{font-size:.5em;opacity:.78;font-family:var(--body)}
+/* 日付の見出し */
+#notesBody .tridate{
+  margin:22px 0 11px;font-family:var(--display);font-size:17px;font-weight:800;
+  color:var(--text);letter-spacing:.02em;
+}
+#notesBody .tridate:first-child{margin-top:4px}
+/* 本の題 */
+#notesBody .trihead{margin:0 0 4px}
+#notesBody .trihead b{display:block;font-family:var(--display);font-size:22px;
+  font-weight:800;letter-spacing:.04em;line-height:1.3}
+#notesBody .trihead .tsub{display:block;margin-top:3px;font-size:13.5px;font-weight:600;opacity:.78}
+#notesBody .trihead .tby{display:block;margin-top:6px;font-size:11.5px;opacity:.58}
+#notesBody .trilead{margin:10px 0 16px;font-size:12px;opacity:.6;border:0;padding:0}
+/* 広い画面では横 3 列。行の高さはグリッドがそろえるので、上端は必ずそろう */
+@media (min-width:700px){
+  #notesBody .tri{display:grid;grid-template-columns:repeat(3,1fr)}
+  #notesBody .tc[data-col="0"],#notesBody .tc[data-col="2"]{padding-top:12px;padding-bottom:14px}
+}
+/* 解説の中に 3 列の札があるときは、語注の罫線を引かない（札と二重になる） */
+#notesBody[data-tri="1"] > p{border-bottom:0}
+/* 3 列の札が並ぶときは、読む量が多いので高さを広げる */
+#notesBody[data-tri="1"]{max-height:80vh}
+
+/* 本文の中の、日付などの見出しの行 */
+.page p[data-hd="1"]{
+  margin:1.9em 0 .7em;font-family:var(--display);font-weight:800;
+  font-size:1.12em;line-height:1.45;text-align:left;hyphens:none;
+}
+.page p[data-hd="1"]:first-of-type{margin-top:.2em}
+
 /* ---------- 下のバー（録画に合わせた） ----------
    ［残り時間］［Read｜Listen］［紙］［文字］の 4 つ。
    録画は白い紙に黒い錠剤なので、こちらも「文字の色の錠剤に、紙の色の字」にする。
@@ -887,7 +956,7 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 
 <script>
 "use strict";
-const APP_VER = "2027-01-01 下のバーと本文の書体を、送ってもらった録画に合わせた";   // どの版が動いているか確かめるための表示
+const APP_VER = "2027-01-02 単独行を足した（日本語は Japanese Notes の中）";   // どの版が動いているか確かめるための表示
 
 /* ============ ジャンル定義 ============ */
 const GENRES = [
@@ -1324,6 +1393,11 @@ function bookTile(b){
     fb.className="fb";
     const t=document.createElement("b"); t.textContent=b.title;
     fb.appendChild(t);
+    // 別の言語の題を持つ本だけ、題の下に小さく添える
+    if(b.subtitle){
+      const s=document.createElement("i"); s.className="sb"; s.textContent=b.subtitle;
+      fb.appendChild(s);
+    }
     cv.insertBefore(fb,cv.firstChild);
   }
   if(b.fav) el.dataset.fav="1";
@@ -1471,6 +1545,7 @@ function applyReaderStyle(){
   r.style.color=t.tx;
   // 背景が暗いときは赤・青を明るめにして読みやすくする
   const dark = isDark(t.bg);
+  document.body.dataset.rdark = dark?"1":"0";   // 3 列の本の色分けもこれで切り替える
   r.style.setProperty("--fg-red", dark?"#FF7B7B":"#A81F1F");
   r.style.setProperty("--fg-blue", dark?"#7BB8FF":"#124A8C");
   const gc = (cur && (cur.color || (G[cur.genre]||G.other).c)) || "#FF7A18";
@@ -1498,6 +1573,33 @@ async function openBook(id){
   show("reader");
   drawPart(false);
 }
+/* ---------- 3 列で読む本 ----------
+   1 行ぶんの 3 つの文章を、横 1 列に並べる。段組みは CSS グリッドに任せるので、
+   3 つの上端は必ずそろう。列ごとに別々にスクロールすることもない。
+   画面が狭いときは、同じ並び順のまま縦に積む（CSS 側で 1 列にする）。 */
+const TRI_LABEL = [
+  {k:"en",   label:"やさしい英語"},
+  {k:"ja",   label:"原文ふうの日本語"},
+  {k:"easy", label:"やさしい日本語"}
+];
+/* {漢字|よみ} を <ruby> に組み直して el に入れる。
+   データは文字として扱う（innerHTML には決して渡さない）ので、
+   本文に < や & があってもそのまま文字として出る。 */
+function rubyInto(el, s){
+  const re=/\{([^{}|]+)\|([^{}|]+)\}/g;
+  let last=0, m;
+  while((m=re.exec(s))){
+    if(m.index>last) el.appendChild(document.createTextNode(s.slice(last,m.index)));
+    const ruby=document.createElement("ruby");
+    ruby.appendChild(document.createTextNode(m[1]));
+    const rt=document.createElement("rt");
+    rt.textContent=m[2];
+    ruby.appendChild(rt);
+    el.appendChild(ruby);
+    last=re.lastIndex;
+  }
+  if(last<s.length) el.appendChild(document.createTextNode(s.slice(last)));
+}
 function drawPart(toTop=true){
   const p=parts[partIdx];
   const page=$("#page"); page.innerHTML="";
@@ -1512,6 +1614,11 @@ function drawPart(toTop=true){
   }else{
     h.textContent = head;
   }
+  // 本の題をそのまま出している場面で、別の言語の題を持つ本は、その下に小さく添える
+  if(head===cur.title && cur.subtitle){
+    const sub=document.createElement("span"); sub.className="hsub";
+    sub.textContent=cur.subtitle; h.appendChild(sub);
+  }
   page.appendChild(h);
   let dropped = false;
   p.paras.forEach((t,j)=>{
@@ -1525,11 +1632,15 @@ function drawPart(toTop=true){
     if(j===0 && !dropped && !el.dataset.kw && /^[A-Za-z"'(]/.test(t) && t.length>=80){
       el.dataset.drop="1"; dropped = true;
     }
+    // 日付などの見出しの行（heads を持つ本だけ）。大きく太く組む
+    if(cur.heads && cur.heads.indexOf(+el.dataset.gi)>=0){
+      el.dataset.hd="1"; el.removeAttribute("data-drop");
+    }
     paintPara(el,t);
     page.appendChild(el);
   });
   // 日本語の解説は本文に混ぜない。最後のページの終わりにボタンだけ置く
-  if(partIdx===parts.length-1 && cur.notes && cur.notes.trim()){
+  if(partIdx===parts.length-1 && hasNotes()){
     const box=document.createElement("div");
     box.className="jpnote";
     const btn=document.createElement("button");
@@ -1570,11 +1681,53 @@ function paintLeft(){
 }
 /* 日本語の解説を開く。本文（#page）には一切入れないので、
    読み上げも語数も装飾の番号も、解説のぶんだけずれることがない。 */
+function hasNotes(){
+  if(!cur) return false;
+  if(cur.tri && cur.tri.length) return true;
+  return !!(cur.notes && cur.notes.trim());
+}
+/* 英文 1 行ぶんに、原文ふうの日本語とやさしい日本語を付けた札を組む。
+   スマホでは縦に 3 段、広い画面では横に 3 列になる（CSS 側で切り替える）。 */
+function drawTri(box){
+  const t=cur.titles||{};
+  const head=document.createElement("div"); head.className="trihead";
+  const h=document.createElement("b"); h.textContent=cur.title; head.appendChild(h);
+  if(cur.subtitle){ const e=document.createElement("span"); e.className="tsub";
+    e.textContent=cur.subtitle; head.appendChild(e); }
+  const by=[cur.author,cur.level].filter(Boolean).join("　·　");
+  if(by){ const a=document.createElement("span"); a.className="tby"; a.textContent=by; head.appendChild(a); }
+  box.appendChild(head);
+  const lead=document.createElement("p"); lead.className="trilead";
+  lead.textContent="英文・原文ふうの日本語・やさしい日本語の順に並べています。";
+  box.appendChild(lead);
+
+  (cur.tri||[]).forEach(row=>{
+    if(row.type==="heading"){
+      const h4=document.createElement("h4"); h4.className="tridate";
+      h4.textContent=(row.ja||"")+"　/　"+(row.easy||"");
+      box.appendChild(h4);
+      return;
+    }
+    const card=document.createElement("div"); card.className="tri";
+    TRI_LABEL.forEach((col,i)=>{
+      const cell=document.createElement("div");
+      cell.className="tc"; cell.dataset.col=String(i); cell.dataset.tag=col.label;
+      const p=document.createElement("p");
+      if(col.k==="ja") rubyInto(p, row[col.k]||"");
+      else p.textContent = row[col.k]||"";
+      cell.appendChild(p);
+      card.appendChild(cell);
+    });
+    box.appendChild(card);
+  });
+}
 function openNotes(){
-  if(!cur || !cur.notes) return;
+  if(!hasNotes()) return;
   const box=$("#notesBody"); box.innerHTML="";
   $("#notesHead").textContent = "Japanese Notes";
-  cur.notes.replace(/\r/g,"").split(/\n\s*\n+/).forEach(block=>{
+  box.dataset.tri = (cur.tri && cur.tri.length) ? "1" : "0";
+  if(cur.tri && cur.tri.length) drawTri(box);
+  (cur.notes||"").replace(/\r/g,"").split(/\n\s*\n+/).forEach(block=>{
     const t=block.trim(); if(!t) return;
     if(/^#{1,6}\s/.test(t)){                       // 行頭の ## は見出しにする
       const h=document.createElement("h4");
@@ -3912,7 +4065,9 @@ async function noteSamples(all){
    取れなくても本文には関係がないので、黙って見送る。 */
 async function coverSamples(list){
   const out=[];
-  for(const s of SAMPLES){
+  // 収録本と、日本語つきの本（表紙は TRIPLE_META 側に書いてある）の両方
+  const srcs = SAMPLES.concat(TRIPLE_BOOKS.map(t=>Object.assign({id:t.id}, TRIPLE_META[t.id]||{})));
+  for(const s of srcs){
     if(!s.cover) continue;
     if(!list.some(b=>b.id===s.id)) continue;
     let have=null;
@@ -3956,6 +4111,73 @@ async function fixSamples(all){
   return out;
 }
 
+/* ============ 日本語つきの本 ============
+   本文は英語だけ。原文ふうの日本語とやさしい日本語は画面に出さず、
+   最後のページの Japanese Notes のボタンから開く（openNotes が組む）。
+   データ（TRIPLE_BOOKS）と、出し方（drawTri）は分けてある。
+   同じ形式の本を足すときは、この配列に 1 つ加えて、TRIPLE_META に
+   ジャンルと日付を書くだけでよい。
+   日本語の {漢字|よみ} は、出すときに <ruby> に組み直す（rubyInto）。 */
+const TRIPLE_BOOKS = [
+{
+  "id": "tandokuko-01",
+  "layout": "three-column",
+  "title": {
+    "en": "Alone in the Mountains",
+    "ja": "単独行",
+    "easy": "ひとりで山へ"
+  },
+  "author": "加藤文太郎",
+  "level": "CEFR A1-A2",
+  "rows": [
+    {"type": "heading", "en": "January 26: Sunny", "ja": "一月二十六日　快晴", "easy": "1月26日　晴れ"},
+    {"type": "text", "en": "I left Shimashima at six in the morning. Many people worked near Nakanoyu, so there was not much snow on the road. Walking was easy.", "ja": "朝六時、{島々|しましま}を{発|た}つ。{中ノ湯|なかのゆ}{附近|ふきん}は多くの人々が働いているので、道の雪も少なく、歩くのは楽だった。", "easy": "朝6時に、島々という村を出ました。中ノ湯の近くでは、たくさんの人が働いていました。だから、道に雪があまりなくて、歩くのは簡単でした。"},
+    {"type": "text", "en": "Then I put on my skis. I went through a tunnel and walked along the river.", "ja": "ここでスキーを{履|は}き、トンネルを抜けて、{川床|かわどこ}{伝|づた}いに行く。", "easy": "それから、スキーをはきました。トンネルを通って、川にそって歩きました。"},
+    {"type": "text", "en": "At Taisho Pond, I talked with the workers. They always help me. I asked them about the mountains.", "ja": "{大正池|たいしょういけ}で、いつも世話になる{作業員|さぎょういん}たちと話し、山の様子を聞く。", "easy": "大正池で、働いている人たちと話しました。いつも僕を助けてくれる人たちです。山は今どんな感じか、聞きました。"},
+    {"type": "text", "en": "Then I heard some sad news. Last February, one of the workers visited me in Kamikochi. That summer, he died in an accident. I felt very sad.", "ja": "そこで悲しい知らせを聞いた。去年の二月、{上高地|かみこうち}におった僕を訪ねてきたここの人が、その夏、{不慮|ふりょ}の災難で亡くなられたという。何だかとても{淋|さび}しくなってしまった。", "easy": "そのとき、悲しい話を聞きました。去年の2月、ここで働く人が、上高地にいた僕に会いに来てくれました。でもその人は、その年の夏に事故で亡くなったそうです。とても悲しくなりました。"},
+    {"type": "text", "en": "After that, I followed old ski tracks in the snow. Soon I arrived at the hot spring. A kind old man was there.", "ja": "それからは雪に残る古いシュプールをたどり、間もなく温泉に着いた。そこにはあの親切な{老爺|ろうや}がいた。", "easy": "そのあと、雪の上に残っていた、前のスキーの跡について行きました。すぐに温泉に着きました。そこには、親切なおじいさんがいました。"},
+    {"type": "text", "en": "\"You came! Good!\" he said. He was very happy to see me.", "ja": "「よくやってきた」と、{老爺|ろうや}はたいそう喜んで迎えてくれた。", "easy": "「来たね！よかった！」とおじいさんは言いました。僕に会えて、とてもうれしそうでした。"},
+    {"type": "heading", "en": "January 27: Sunny", "ja": "二十七日　快晴", "easy": "1月27日　晴れ"},
+    {"type": "text", "en": "The old man always looks at the thermometer. He says, \"When it is very cold, the weather will be good.\" He was right. It was a beautiful day.", "ja": "おじいさんはいつも{寒暖計|かんだんけい}を見ながら「うんとシミれば天気はいいぜ」という。その通り、今日はすばらしいお天気だ。", "easy": "おじいさんは、いつも温度計を見ています。そして「とても寒いときは、天気がよくなるよ」と言います。その通りでした。とてもいい天気の日でした。"},
+    {"type": "text", "en": "Last year, I left when it was dark, and I had a hard time. So this year, I waited for the light. I started at six.", "ja": "去年は暗いうちに出てだいぶ困ったから、今年は明るくなるのを待ち、六時に出発した。", "easy": "去年は、まだ暗いときに出て、大変でした。だから今年は、明るくなるまで待ちました。そして6時に出発しました。"},
+    {"type": "text", "en": "I walked along the river for a long time. There was a lot of snow near Yarisawa.", "ja": "川沿いに長いこと進む。{槍沢|やりさわ}附近はやはり雪が多い。", "easy": "川にそって、長い時間歩きました。槍沢の近くには、雪がたくさんありました。"},
+    {"type": "text", "en": "Suddenly, I heard a big sound. Snow was falling down the side of a mountain! It looked like a waterfall. I was surprised.", "ja": "突然、大きな音がした。山の{岩壁|がんぺき}から滝のような{雪崩|なだれ}が落ちていたので、驚いた。", "easy": "急に、大きな音が聞こえました。山の横を、雪が落ちていました！まるで滝のようでした。びっくりしました。"},
+    {"type": "text", "en": "It was late, but the weather was good. The snow was hard, so it was easy to walk. I decided to go to the top.", "ja": "時刻は遅かったが、天気はいいし、雪は{堅|かた}くて歩くのも楽だったから、頂上まで頑張ってみることにする。", "easy": "もう遅い時間でしたが、天気はよかったです。雪がかたくて、歩きやすかったです。だから、頂上まで行くことに決めました。"},
+    {"type": "text", "en": "The wind was not strong, but it was very cold. I could see the black top of Mt. Yari. It looked near, but it was far.", "ja": "風は強くないが相当寒い。黒い{槍|やり}の{穂|ほ}が見える。見れば近いが、なかなか遠い。", "easy": "風は強くなかったけれど、とても寒かったです。槍ヶ岳の黒いてっぺんが見えました。近くに見えたけれど、本当は遠かったです。"},
+    {"type": "text", "en": "At 5:15 in the evening, I got to the top. The view was wonderful!", "ja": "夕方五時十五分、槍の頂上に着く。なんとすばらしい{眺|なが}めよ。", "easy": "夕方の5時15分に、頂上に着きました。景色がすばらしかったです！"},
+    {"type": "text", "en": "I could see Mt. Tsurugi. I have sad memories of that mountain. It was tall and strong. I looked at it, and my heart was full.", "ja": "あの悲しい思い出の山、{剱岳|つるぎだけ}が見える。{雄々|おお}しく高く{聳|そび}えている。{感慨無量|かんがいむりょう}。", "easy": "剱岳が見えました。僕には、その山の悲しい思い出があります。高くて、強そうな山でした。見ていると、胸がいっぱいになりました。"}
+  ]
+}
+];
+/* 棚に出すときだけ使う、データに無い情報（ジャンルと、棚に並べる日付）。
+   本のデータ（上）には手を入れないで済むように、こちらに分けてある。 */
+const TRIPLE_META = {
+  "tandokuko-01": { genre:"essay", at:Date.parse("2027-01-02T00:00:00Z"),
+                    cover:"covers/tandokuko-01.jpg", coverW:600, coverH:900 }
+};
+/* 3 列の本を棚に入れる。addSamples と同じで、同じ id が既にあれば何もしない。
+   消した印（tombstone）が残っているときも足し直さない。 */
+async function addTripleBooks(all){
+  const out=[];
+  for(const t of TRIPLE_BOOKS){
+    if(all.some(r=>r.id===t.id)) continue;
+    const m = TRIPLE_META[t.id] || {};
+    // 本文はほかの本とまったく同じ「英語の段落の並び」。日本語は一切入れない。
+    const text = t.rows.map(r=>r.en).join("\n\n");
+    // 日付の行（type:"heading"）は、何段落めかを覚えておいて大きく組む
+    const heads = t.rows.map((r,i)=>r.type==="heading"?i:-1).filter(i=>i>=0);
+    const b={ id:t.id, tri:t.rows, heads:heads,
+              title:t.title.ja, subtitle:t.title.en, titles:t.title,
+              author:t.author||"", level:t.level||"",
+              genre:m.genre||"other", color:null, text:text,
+              notes:"", notesSrc:"", words:words(text), marks:{}, theme:null,
+              created:m.at||Date.now(), lastRead:0, progress:0, part:0,
+              updated:m.at||Date.now() };
+    await DB.put(b); out.push(b);
+  }
+  return out;
+}
+
 /* ============ 起動 ============ */
 (async function init(){
   let all=[];
@@ -3963,6 +4185,7 @@ async function fixSamples(all){
     all = (await DB.all()) || [];
     books = all.filter(r=>!r.deleted);            // 消した印（tombstone）は棚に出さない
     books.push(...await addSamples(all));          // はじめから入っている本
+    books.push(...await addTripleBooks(all));      // 3 列で読む本
     await appendToSamples(all);                    // あとから足した分を末尾に追記
     await fixSamples(all);                         // 作り直した収録本を入れ替える
     await noteSamples(all);                        // 日本語の解説をあとから入れる

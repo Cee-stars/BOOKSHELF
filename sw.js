@@ -1,9 +1,23 @@
 // BOOKSHELF — オフライン用のキャッシュ
-const CACHE = "bookshelf-v4";
+const CACHE = "bookshelf-v5";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png"];
+// 表紙。1 枚でも取れないと addAll は全部やめてしまうので、こちらは 1 枚ずつ入れる
+const COVERS = [
+  "./covers/sample-other-way-home.jpg", "./covers/sample-maple-street.jpg",
+  "./covers/sample-golden-drop.jpg", "./covers/sample-corner-cafe.jpg",
+  "./covers/sample-winter-phones.jpg", "./covers/sample-as-winter-approaches.jpg",
+  "./covers/sample-productive-days-nyc.jpg", "./covers/sample-broken-clock.jpg",
+  "./covers/sample-rooms-music.jpg", "./covers/sample-by-time.jpg",
+  "./covers/sample-ten-rings.jpg", "./covers/tandokuko-01.jpg"
+];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => c.addAll(FILES).then(() =>
+        Promise.all(COVERS.map(u => c.add(u).catch(() => {})))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", e => {

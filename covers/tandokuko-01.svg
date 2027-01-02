@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.06" y2="1">
+      <stop offset="0"    stop-color="#070C18"/>
+      <stop offset="0.26" stop-color="#101C33"/>
+      <stop offset="0.48" stop-color="#20344F"/>
+      <stop offset="0.63" stop-color="#3E5670"/>
+      <stop offset="0.72" stop-color="#7E8794"/>
+      <stop offset="0.78" stop-color="#C9A679"/>
+      <stop offset="0.83" stop-color="#E4B77E"/>
+    </linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3C5270"/><stop offset="1" stop-color="#27384F"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101A2B"/><stop offset="1" stop-color="#070B14"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0.25" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9C9DC"/>
+    </linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FA3BC"/><stop offset="1" stop-color="#465872"/>
+    </linearGradient>
+    <linearGradient id="scrim" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0"    stop-color="#000000" stop-opacity="0.92"/>
+      <stop offset="0.28" stop-color="#02050B" stop-opacity="0.62"/>
+      <stop offset="0.52" stop-color="#02050B" stop-opacity="0.14"/>
+      <stop offset="1"    stop-color="#02050B" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="40"/>
+    </filter>
+    <filter id="soft2" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#sky)"/>
+
+  <!-- 星。上の方だけ -->
+  <g fill="#FFFFFF">
+    <circle cx="74"  cy="86"  r="2.4" opacity="0.90"/>
+    <circle cx="163" cy="44"  r="1.6" opacity="0.62"/>
+    <circle cx="252" cy="120" r="2.0" opacity="0.72"/>
+    <circle cx="349" cy="62"  r="1.5" opacity="0.52"/>
+    <circle cx="468" cy="106" r="2.2" opacity="0.74"/>
+    <circle cx="540" cy="50"  r="1.5" opacity="0.5"/>
+    <circle cx="118" cy="190" r="1.5" opacity="0.42"/>
+    <circle cx="398" cy="200" r="1.7" opacity="0.48"/>
+    <circle cx="300" cy="260" r="1.4" opacity="0.34"/>
+  </g>
+
+  <!-- 夜明けの光。稜線のすぐ上に、横に広く -->
+  <ellipse cx="400" cy="492" rx="300" ry="78" fill="#E8B173" opacity="0.62" filter="url(#soft)"/>
+  <ellipse cx="418" cy="488" rx="150" ry="34" fill="#FFDCA8" opacity="0.72" filter="url(#soft)"/>
+
+  <!-- 奥の稜線 -->
+  <path fill="url(#far)" opacity="0.95"
+        d="M0 560 L86 474 L146 516 L238 404 L298 456 L372 380 L440 452 L514 410 L600 482 L600 900 L0 900 Z"/>
+  <path fill="url(#snow)" opacity="0.55" d="M238 404 L226 452 L238 442 L252 458 Z"/>
+  <path fill="url(#snow)" opacity="0.40" d="M514 410 L504 448 L514 440 L526 454 Z"/>
+
+  <!-- 槍の穂。黒くとがって立つ -->
+  <path fill="#060A13" d="M372 380 L348 476 L292 572 L458 572 L406 476 Z"/>
+  <path fill="url(#snow)" opacity="0.95" d="M372 380 L358 440 L372 429 L387 447 Z"/>
+  <path fill="#FFFFFF" opacity="0.10" d="M372 380 L406 476 L458 572 L392 572 Z"/>
+
+  <!-- 手前の雪の原 -->
+  <path fill="url(#field)" opacity="0.30" d="M0 600 L150 566 L300 604 L450 572 L600 600 L600 900 L0 900 Z"/>
+  <path fill="url(#near)" d="M0 666 L132 622 L268 664 L392 610 L500 652 L600 618 L600 900 L0 900 Z"/>
+  <path fill="#FFFFFF" opacity="0.10" d="M0 666 L132 622 L268 664 L392 610 L500 652 L600 618 L600 644 L0 694 Z"/>
+
+  <!-- ひとり。雪の原に立ち、槍を見上げる -->
+  <g fill="#04070E">
+    <circle cx="206" cy="572" r="9.5"/>
+    <path d="M206 582 c-8 0 -13 5 -13 12 l0 24 c0 3 2 5 5 5 l16 0 c3 0 5 -2 5 -5 l0 -24 c0 -7 -5 -12 -13 -12 z"/>
+    <path d="M196 623 l-3.5 30 8.5 0.8 3 -30 z"/>
+    <path d="M214 623 l4 30 -8.5 0.8 -3.5 -30 z"/>
+    <path d="M192 654 l-7 3 0.8 5 14 -1 -0.6 -7 z"/>
+    <path d="M218 654 l7 3 -0.8 5 -14 -1 0.6 -7 z"/>
+  </g>
+  <g stroke="#04070E" stroke-width="3.4" stroke-linecap="round" fill="none">
+    <path d="M218 592 L228 604"/>
+    <path d="M229 602 L233 657"/>
+  </g>
+
+  <rect width="600" height="900" fill="url(#scrim)"/>
+
+  <!-- 題 -->
+  <text x="46" font-family="Inter Display, Inter, Hiragino Sans, sans-serif"
+        font-weight="800" letter-spacing="0.08em" font-size="104" fill="#F7F4EE">
+    <tspan x="46" y="758">単独行</tspan>
+  </text>
+  <text x="49" font-family="Inter Display, Inter, sans-serif" font-weight="700"
+        letter-spacing="0.03em" font-size="32" fill="#D7DEE8" opacity="0.94">
+    <tspan x="49" y="812">Alone in the Mountains</tspan>
+  </text>
+  <text x="50" font-family="Inter Display, Inter, sans-serif" font-weight="600"
+        letter-spacing="0.15em" font-size="19" fill="#9DB0C6" opacity="0.88">
+    <tspan x="50" y="852">KATO BUNTARO</tspan>
+  </text>
+</svg>
