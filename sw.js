@@ -1,5 +1,5 @@
 // BOOKSHELF — オフライン用のキャッシュ
-const CACHE = "bookshelf-v11";
+const CACHE = "bookshelf-v12";
 // これが無いと始まらないもの
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png"];
 // 表紙

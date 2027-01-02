@@ -236,11 +236,6 @@ button{background:none;border:0;cursor:pointer}
 /* 読んだところ。棚板より前に出す（棚板に隠れると分からなくなる） */
 .cv .pg{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.4);z-index:3}
 .cv .pg i{display:block;height:100%;background:#fff;opacity:.9}
-.bk .mr{
-  position:absolute;top:5px;right:5px;z-index:4;width:23px;height:23px;border-radius:999px;
-  background:rgba(10,11,16,.52);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
-  color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;padding:0;
-}
 .bk[data-fav="1"] .cv::after{
   content:"";position:absolute;top:0;left:11px;z-index:3;width:11px;height:21px;
   background:#D9C38A;clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%);
@@ -665,6 +660,9 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 .sblock{margin-bottom:14px}
 .sblock .k{display:block;margin-bottom:9px;font-size:13px;color:var(--dim);font-weight:700}
 .sblock .k em{font-style:normal;font-size:11px;opacity:.75;margin-left:8px;font-weight:600}
+/* 「この本」の段のボタン。行を詰めて並べる */
+.sblock > .ghost{margin-bottom:7px}
+.sblock > .ghost:last-child{margin-bottom:0}
 .ver{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:10.5px;opacity:.6}
 .code{display:inline-block;margin-top:6px;padding:7px 10px;border-radius:9px;background:var(--ink-3);
   font-family:var(--mono);font-size:12px;color:var(--text);word-break:break-all;user-select:all}
@@ -878,6 +876,15 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
     <span class="k">背景の紙<em>この本だけに保存されます</em></span>
     <div class="themes" id="themes"></div>
   </div>
+  <!-- 本ごとの操作。表紙の上の ⋯ をやめて、ここにまとめた -->
+  <div class="sblock">
+    <span class="k">この本<em id="aaTitle"></em></span>
+    <button class="ghost" id="mPhoto">表紙の写真を変える</button>
+    <button class="ghost" id="mCoverOff" hidden>表紙の写真を外す</button>
+    <button class="ghost" id="mFav">お気に入りに入れる</button>
+    <button class="ghost" id="mReset">読んだ位置をリセット</button>
+    <button class="ghost" id="mEdit">本文を編集する</button>
+  </div>
   <button class="ghost" data-close="1">閉じる</button>
 </div></div>
 
@@ -950,14 +957,6 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
   <button class="ghost" data-close="1">閉じる</button>
 </div></div>
 
-<div class="sheet" id="sheetMore"><div class="inner">
-  <h3 id="moreTitle"></h3>
-  <button class="ghost" id="mEdit">編集する</button>
-  <button class="ghost" id="mReset">読んだ位置をリセット</button>
-  <button class="ghost" id="mFav">お気に入りに入れる</button>
-  <button class="ghost" id="mPhoto">写真を追加</button>
-  <button class="ghost" data-close="1">閉じる</button>
-</div></div>
 
 <!-- 表紙の位置を決めるシート。外側タップでは閉じない（data-noclose）。
      作業中の写真が指の滑りで消えるほうが、閉じられないより怖いため -->
@@ -1004,7 +1003,7 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 
 <script>
 "use strict";
-const APP_VER = "2027-01-02 The Odyssey（A1・全24巻）を足した";   // どの版が動いているか確かめるための表示
+const APP_VER = "2027-01-02 表紙の ⋯ をやめて、本ごとの操作を Tt にまとめた";   // どの版が動いているか確かめるための表示
 
 /* ============ ジャンル定義 ============ */
 const GENRES = [
@@ -1174,7 +1173,7 @@ async function setCoverPhoto(id, file){
     return false;
   }
   dropCoverURL(id);                                      // 差し替え：古い URL を始末してから
-  COVERS.set(id,{url, px:50, py:50, w:out.w, h:out.h});
+  COVERS.set(id,{url, px:50, py:50, w:out.w, h:out.h, src:"user"});
   renderList();
   return true;
 }
@@ -1428,8 +1427,9 @@ function bookTile(b){
   el.className="bk"; el.type="button"; el.dataset.id=b.id;
   el.style.setProperty("--c",c);
   el.setAttribute("aria-label",b.title);
-  el.innerHTML='<span class="cv">'+(pct>0?'<i class="pg"><i style="width:'+pct+'%"></i></i>':'')+'</span>'+
-               '<span class="mr" role="button" aria-label="メニュー">⋯</span>';
+  // 表紙の上にはボタンを置かない。さわったら本が開くだけ。
+  // 本ごとの操作（表紙・お気に入り・本文）は、本を開いてから Tt の中にある。
+  el.innerHTML='<span class="cv">'+(pct>0?'<i class="pg"><i style="width:'+pct+'%"></i></i>':'')+'</span>';
   const cv=el.querySelector(".cv");
   const cov=COVERS.get(b.id);
   if(cov && cov.url){
@@ -1451,10 +1451,7 @@ function bookTile(b){
     cv.insertBefore(fb,cv.firstChild);
   }
   if(b.fav) el.dataset.fav="1";
-  el.onclick=e=>{
-    if(e.target.closest(".mr")){ e.stopPropagation(); openMore(b.id); return; }
-    openBook(b.id);
-  };
+  el.onclick=()=>openBook(b.id);
   return el;
 }
 
@@ -2106,14 +2103,17 @@ $$(".sheet").forEach(s=>{
 });
 $$("[data-close]").forEach(b=>b.onclick=closeSheets);
 
-function openMore(id){
-  moreId=id;
-  const b=books.find(x=>x.id===id);
-  $("#moreTitle").textContent=b.title;
-  // 段は増やさず、いまの状態に合う言い方へ差し替える
-  $("#mFav").textContent   = b.fav ? "お気に入りから外す" : "お気に入りに入れる";
-  $("#mPhoto").textContent = COVERS.has(id) ? "写真を変える" : "写真を追加";
-  openSheet("sheetMore");
+/* Tt（表示設定）の中の「この本」の段を、いまの状態に合わせる。
+   表紙の上の ⋯ はやめたので、本ごとの操作はここだけにある。 */
+function paintBookActs(){
+  const b = cur; if(!b) return;
+  moreId = b.id;
+  const mine = ((COVERS.get(b.id)||{}).src === "user");   // 自分で入れた写真かどうか
+  $("#aaTitle").textContent = b.title;
+  $("#mPhoto").textContent  = mine ? "表紙の写真を変える" : "表紙に写真を入れる";
+  // 収録の絵は外しても次に開いたとき戻ってくるので、外す段は出さない
+  $("#mCoverOff").hidden    = !mine;
+  $("#mFav").textContent    = b.fav ? "お気に入りから外す" : "お気に入りに入れる";
 }
 
 /* ============ 同期（GitHub の非公開 Gist を保管庫にする） ============
@@ -3514,8 +3514,8 @@ $("#q").addEventListener("input",e=>{query=e.target.value;renderList();});
 
 $("#btnToc").onclick=()=>{renderToc();openSheet("sheetToc");};
 /* 下のバーの［紙］と［文字］。どちらも同じ表示設定を開く（録画と同じ並び） */
-$("#btnPaper").onclick=()=>openSheet("sheetAa");
-$("#btnType").onclick =()=>openSheet("sheetAa");
+$("#btnPaper").onclick=()=>{paintBookActs();openSheet("sheetAa");};
+$("#btnType").onclick =()=>{paintBookActs();openSheet("sheetAa");};
 /* Read は読み上げをやめて本文に戻る。Listen は #btnSpeak が受け持つ */
 $("#segRead").onclick=()=>{ if(document.body.dataset.speak==="1") $("#spkStop").click(); };
 
@@ -3564,11 +3564,20 @@ $$("[data-lh]").forEach(b=>b.onclick=()=>{
   S.lh=Math.min(2.6,Math.max(1.3,+(S.lh+(+b.dataset.lh)*0.1).toFixed(2)));
   localStorage.setItem("lh",S.lh); applyReaderStyle();
 });
-$("#mEdit").onclick=()=>{closeSheets();openEditor(moreId);};
+$("#mEdit").onclick=()=>{
+  const id=moreId; closeSheets();
+  SPEAK.stop(); hideStyleBar();
+  openEditor(id);              // 編集画面へ移る（読書画面は閉じる）
+};
 $("#mReset").onclick=async()=>{
   const b=books.find(x=>x.id===moreId);
+  if(!b) return;
   b.part=0;b.progress=0;await DB.put(touch(b));
-  closeSheets();renderList();toast("最初に戻しました");SYNC.later();
+  closeSheets();
+  // いま読んでいる本なら棚へ戻す。ここで本を開いたままにすると、
+  // 1 ページ目を描いたぶんの進み具合がすぐ書き戻されて、戻っていないように見える。
+  if(cur && cur.id===b.id){ SPEAK.stop(); hideStyleBar(); show("shelf"); applyReaderStyle(); }
+  renderList();toast("最初に戻しました");SYNC.later();
 };
 $("#mFav").onclick=async()=>{
   const id=moreId;
@@ -3589,6 +3598,10 @@ function chooseCoverPhoto(id){
   pickCoverPhoto(id, nid=>{ origP.then(o=>COVERFIT.open(nid,o)); });
 }
 $("#mPhoto").onclick=()=>chooseCoverPhoto(moreId);
+$("#mCoverOff").onclick=async()=>{
+  const id=moreId; closeSheets();
+  if(await removeCoverPhoto(id)) toast("表紙の写真を外しました");
+};
 
 /* ============ 表紙の位置を決める ============
    写真を選んだ直後に一度だけ開く。初期値は中央なので、触らず「決定」で終われる。
@@ -4372,7 +4385,7 @@ if(window.visualViewport) visualViewport.addEventListener("resize", paintFit);
       }
       COVERS.set(c.id,{ url: URL.createObjectURL(c.blob),
                         px: isFinite(c.px)?c.px:50, py: isFinite(c.py)?c.py:50,
-                        w: c.w||0, h: c.h||0 });
+                        w: c.w||0, h: c.h||0, src: c.src||"" });
     }
   }catch(e){
     [...COVERS.keys()].forEach(dropCoverURL);   // 途中で転んでも URL を残さない
