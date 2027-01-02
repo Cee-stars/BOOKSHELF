@@ -1,5 +1,5 @@
 // BOOKSHELF — オフライン用のキャッシュ
-const CACHE = "bookshelf-v10";
+const CACHE = "bookshelf-v11";
 // これが無いと始まらないもの
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png"];
 // 表紙
@@ -10,8 +10,10 @@ const COVERS = [
   "./covers/sample-productive-days-nyc.jpg", "./covers/sample-broken-clock.jpg",
   "./covers/sample-rooms-music.jpg", "./covers/sample-by-time.jpg",
   "./covers/sample-ten-rings.jpg", "./covers/tandokuko-01.jpg",
-  "./covers/sample-language-of-flowers.jpg"
+  "./covers/sample-language-of-flowers.jpg", "./covers/sample-odyssey.jpg"
 ];
+// 長い本の本文。取れなくても止めない（次に開いたときにまた取りに行く）
+const BOOKS = ["./books/odyssey.json"];
 
 // 1 つずつ入れる。1 つ失敗しても、ほかと install 全体は止めない。
 //   ・addAll は 1 つでもこけると全部やめてしまう。すると install が失敗し、
@@ -27,7 +29,7 @@ function put(c, u){
 self.addEventListener("install", e => {
   e.waitUntil(
     caches.open(CACHE)
-      .then(c => Promise.all(FILES.concat(COVERS).map(u => put(c, u))))
+      .then(c => Promise.all(FILES.concat(COVERS).concat(BOOKS).map(u => put(c, u))))
       .catch(() => null)
       .then(() => self.skipWaiting())
   );

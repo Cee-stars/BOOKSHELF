@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.08" y2="1">
+      <stop offset="0"    stop-color="#07131F"/>
+      <stop offset="0.30" stop-color="#0D2236"/>
+      <stop offset="0.54" stop-color="#14405C"/>
+      <stop offset="0.68" stop-color="#2E6B80"/>
+      <stop offset="0.78" stop-color="#8FA98C"/>
+      <stop offset="0.86" stop-color="#E0B36A"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E2A3E"/><stop offset="1" stop-color="#061420"/>
+    </linearGradient>
+    <linearGradient id="sail" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#F6EFE0"/><stop offset="1" stop-color="#D6C8AC"/>
+    </linearGradient>
+    <linearGradient id="scrim" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0"    stop-color="#03080E" stop-opacity="0.92"/>
+      <stop offset="0.32" stop-color="#03080E" stop-opacity="0.64"/>
+      <stop offset="0.58" stop-color="#03080E" stop-opacity="0.12"/>
+      <stop offset="1"    stop-color="#03080E" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#sky)"/>
+  <g fill="#FFFFFF">
+    <circle cx="82"  cy="78"  r="2.4" opacity="0.88"/>
+    <circle cx="168" cy="40"  r="1.6" opacity="0.6"/>
+    <circle cx="262" cy="112" r="2.0" opacity="0.7"/>
+    <circle cx="356" cy="58"  r="1.5" opacity="0.5"/>
+    <circle cx="472" cy="98"  r="2.2" opacity="0.72"/>
+    <circle cx="536" cy="44"  r="1.5" opacity="0.5"/>
+    <circle cx="124" cy="182" r="1.5" opacity="0.42"/>
+    <circle cx="404" cy="192" r="1.7" opacity="0.48"/>
+  </g>
+  <!-- 夕日 -->
+  <ellipse cx="392" cy="470" rx="250" ry="70" fill="#E8A95A" opacity="0.52" filter="url(#soft)"/>
+  <circle cx="392" cy="466" r="54" fill="#FFD79A" opacity="0.92"/>
+  <circle cx="392" cy="466" r="54" fill="none" stroke="#FFE9C4" stroke-width="2" opacity="0.5"/>
+
+  <!-- 海 -->
+  <path fill="url(#sea)" d="M0 498 L600 498 L600 900 L0 900 Z"/>
+  <g stroke="#FFD79A" stroke-width="3" stroke-linecap="round" opacity="0.5">
+    <path d="M342 540 L442 540"/><path d="M356 566 L428 566"/>
+    <path d="M330 594 L454 594"/><path d="M364 622 L420 622"/>
+  </g>
+  <g stroke="#9FC3D4" stroke-width="2.4" stroke-linecap="round" opacity="0.30">
+    <path d="M60 556 L186 556"/><path d="M470 580 L566 580"/>
+    <path d="M40 614 L150 614"/><path d="M450 640 L560 640"/>
+    <path d="M96 668 L236 668"/>
+  </g>
+
+  <!-- 船 -->
+  <g transform="translate(196,492)">
+    <path fill="#0A1620" d="M-88 62 L88 62 L62 96 L-62 96 Z"/>
+    <path fill="#132636" d="M-88 62 L88 62 L84 70 L-84 70 Z"/>
+    <rect x="-3" y="-118" width="6" height="182" fill="#0A1620"/>
+    <path fill="url(#sail)" opacity="0.96" d="M2 -112 C 78 -80 92 -26 86 34 L2 34 Z"/>
+    <path fill="#E3D6BA" opacity="0.9" d="M-2 -112 C -62 -78 -74 -26 -68 34 L-2 34 Z"/>
+    <path fill="none" stroke="#0A1620" stroke-width="3" d="M-68 34 L86 34"/>
+    <g stroke="#0A1620" stroke-width="2.4" opacity="0.8">
+      <path d="M-3 -118 L-84 34"/><path d="M3 -118 L92 34"/>
+    </g>
+    <!-- 櫂 -->
+    <g stroke="#0A1620" stroke-width="4" stroke-linecap="round">
+      <path d="M-70 70 L-96 96"/><path d="M-44 70 L-66 98"/>
+      <path d="M44 70 L66 98"/><path d="M70 70 L96 96"/>
+    </g>
+  </g>
+
+  <rect width="600" height="900" fill="url(#scrim)"/>
+
+  <text x="46" font-family="Inter Display, Inter, sans-serif" font-weight="800"
+        letter-spacing="-0.012em" font-size="86" fill="#F7F3EA">
+    <tspan x="46" y="736">The</tspan>
+    <tspan x="46" y="818">Odyssey</tspan>
+  </text>
+  <text x="49" font-family="Inter Display, Inter, sans-serif" font-weight="600"
+        letter-spacing="0.15em" font-size="19" fill="#A9C0CE" opacity="0.9">
+    <tspan x="49" y="858">HOMER</tspan>
+  </text>
+</svg>
