@@ -1,5 +1,5 @@
 // BOOKSHELF — オフライン用のキャッシュ
-const CACHE = "bookshelf-v9";
+const CACHE = "bookshelf-v10";
 // これが無いと始まらないもの
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png"];
 // 表紙
@@ -9,7 +9,8 @@ const COVERS = [
   "./covers/sample-winter-phones.jpg", "./covers/sample-as-winter-approaches.jpg",
   "./covers/sample-productive-days-nyc.jpg", "./covers/sample-broken-clock.jpg",
   "./covers/sample-rooms-music.jpg", "./covers/sample-by-time.jpg",
-  "./covers/sample-ten-rings.jpg", "./covers/tandokuko-01.jpg"
+  "./covers/sample-ten-rings.jpg", "./covers/tandokuko-01.jpg",
+  "./covers/sample-language-of-flowers.jpg"
 ];
 
 // 1 つずつ入れる。1 つ失敗しても、ほかと install 全体は止めない。

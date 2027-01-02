@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.18" y2="1">
+      <stop offset="0"    stop-color="#F6EEE2"/>
+      <stop offset="0.52" stop-color="#EBDCC6"/>
+      <stop offset="1"    stop-color="#D9C3A6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.38" r="0.52">
+      <stop offset="0"   stop-color="#FFFFFF" stop-opacity="0.70"/>
+      <stop offset="1"   stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="scrim" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0"    stop-color="#3A2A1A" stop-opacity="0.74"/>
+      <stop offset="0.36" stop-color="#3A2A1A" stop-opacity="0.26"/>
+      <stop offset="0.62" stop-color="#3A2A1A" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="stem" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5E7A4A"/><stop offset="1" stop-color="#3C5530"/>
+    </linearGradient>
+    <!-- 花びら 1 枚 -->
+    <g id="petal">
+      <path d="M0 0 C 16 -14 16 -44 0 -60 C -16 -44 -16 -14 0 0 Z"/>
+    </g>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <circle cx="300" cy="342" r="300" fill="url(#glow)"/>
+
+  <!-- 下の葉と茎 -->
+  <g stroke="url(#stem)" stroke-width="7" fill="none" stroke-linecap="round">
+    <path d="M300 620 L300 430"/>
+    <path d="M196 640 C 214 556 244 512 286 486"/>
+    <path d="M404 640 C 386 556 356 512 314 486"/>
+  </g>
+  <g fill="#4E6B3E" opacity="0.92">
+    <path d="M300 556 C 258 548 232 520 226 486 C 268 490 294 514 300 556 Z"/>
+    <path d="M300 520 C 342 512 368 484 374 450 C 332 454 306 478 300 520 Z"/>
+    <path d="M232 604 C 198 592 182 566 180 538 C 212 546 230 570 232 604 Z"/>
+    <path d="M368 604 C 402 592 418 566 420 538 C 388 546 370 570 368 604 Z"/>
+  </g>
+
+  <!-- 真ん中の大きな花 -->
+  <g transform="translate(300,402)">
+    <g fill="#E4A0B4" opacity="0.95">
+      <use href="#petal" transform="rotate(0)"/>
+      <use href="#petal" transform="rotate(45)"/>
+      <use href="#petal" transform="rotate(90)"/>
+      <use href="#petal" transform="rotate(135)"/>
+      <use href="#petal" transform="rotate(180)"/>
+      <use href="#petal" transform="rotate(225)"/>
+      <use href="#petal" transform="rotate(270)"/>
+      <use href="#petal" transform="rotate(315)"/>
+    </g>
+    <g fill="#F3C6D2" opacity="0.92" transform="scale(0.62)">
+      <use href="#petal" transform="rotate(22)"/>
+      <use href="#petal" transform="rotate(67)"/>
+      <use href="#petal" transform="rotate(112)"/>
+      <use href="#petal" transform="rotate(157)"/>
+      <use href="#petal" transform="rotate(202)"/>
+      <use href="#petal" transform="rotate(247)"/>
+      <use href="#petal" transform="rotate(292)"/>
+      <use href="#petal" transform="rotate(337)"/>
+    </g>
+    <circle r="21" fill="#E8B94A"/>
+    <circle r="21" fill="none" stroke="#C99A2E" stroke-width="3"/>
+  </g>
+
+  <!-- 左右の小さな花 -->
+  <g transform="translate(176,300) scale(0.46)">
+    <g fill="#9EB7DD" opacity="0.92">
+      <use href="#petal" transform="rotate(0)"/><use href="#petal" transform="rotate(72)"/>
+      <use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/>
+      <use href="#petal" transform="rotate(288)"/>
+    </g>
+    <circle r="16" fill="#F2E5A8"/>
+  </g>
+  <g transform="translate(428,328) scale(0.40)">
+    <g fill="#EFD07A" opacity="0.95">
+      <use href="#petal" transform="rotate(18)"/><use href="#petal" transform="rotate(90)"/>
+      <use href="#petal" transform="rotate(162)"/><use href="#petal" transform="rotate(234)"/>
+      <use href="#petal" transform="rotate(306)"/>
+    </g>
+    <circle r="15" fill="#C98A3B"/>
+  </g>
+  <g stroke="#56764A" stroke-width="5" fill="none" stroke-linecap="round">
+    <path d="M176 340 C 186 400 238 438 286 452"/>
+    <path d="M428 362 C 420 414 372 444 318 456"/>
+  </g>
+
+  <rect width="600" height="900" fill="url(#scrim)"/>
+
+  <text x="46" font-family="Inter Display, Inter, sans-serif" font-weight="800"
+        letter-spacing="-0.01em" font-size="74" fill="#FBF6EE">
+    <tspan x="46" y="744">Language</tspan>
+    <tspan x="46" y="818">of Flowers</tspan>
+  </text>
+  <text x="48" font-family="Inter Display, Inter, sans-serif" font-weight="600"
+        letter-spacing="0.15em" font-size="19" fill="#E2D2BE" opacity="0.92">
+    <tspan x="48" y="858">KATE GREENAWAY</tspan>
+  </text>
+</svg>
