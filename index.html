@@ -48,14 +48,17 @@
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-html{background:var(--ink)}
-/* 画面いっぱいに出す。dvh のある端末では、アドレスバーの出入りに合わせて伸び縮みする */
-@supports (height:100dvh){ html,body{height:100dvh} }
+/* ページそのものは動かさない。中の .view と .rack／.scroll だけが動く。
+   ここを固めないと、指で画面を引っぱったときにページごとずれて、
+   下に body の色の帯が出る（iPhone のはみ出しスクロール）。
+   overscroll-behavior は html に書かないとページには効かない
+   （body に書いても、ページのスクロールには伝わらない）。 */
+html{height:100%;background:var(--ink);overflow:hidden;overscroll-behavior:none}
 body{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  width:100%;height:100%;overflow:hidden;overscroll-behavior:none;
   margin:0;background:var(--ink);color:var(--text);
   font-family:var(--ui);
-  overscroll-behavior-y:none;
   -webkit-text-size-adjust:100%;
 }
 button,input,textarea,select{font:inherit;color:inherit}
@@ -963,7 +966,7 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 
 <script>
 "use strict";
-const APP_VER = "2027-01-02 画面のいちばん外側の色を合わせて、端まで出るようにした";   // どの版が動いているか確かめるための表示
+const APP_VER = "2027-01-02 ページが引っぱられてずれるのを止めた（下の帯）";   // どの版が動いているか確かめるための表示
 
 /* ============ ジャンル定義 ============ */
 const GENRES = [
