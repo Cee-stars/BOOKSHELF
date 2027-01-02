@@ -49,6 +49,9 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
+html{background:var(--ink)}
+/* 画面いっぱいに出す。dvh のある端末では、アドレスバーの出入りに合わせて伸び縮みする */
+@supports (height:100dvh){ html,body{height:100dvh} }
 body{
   margin:0;background:var(--ink);color:var(--text);
   font-family:var(--ui);
@@ -141,7 +144,9 @@ button{background:none;border:0;cursor:pointer}
    表紙の下の方を色の棚板が横切る。棚板は動かず、表紙だけが横に送られる。 */
 .rack{
   flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  overscroll-behavior-y:contain;padding:0 14px calc(104px + var(--safe-b));
+  overscroll-behavior-y:contain;
+  /* 上は時計やアンテナの下から、下はホームバーの上まで */
+  padding:var(--safe-t) 14px calc(104px + var(--safe-b));
 }
 .hero{position:relative;padding:20px 4px 16px;text-align:center}
 .hero .kick{
@@ -407,7 +412,9 @@ body[data-speak="1"] .foot{bottom:var(--spkh,194px);background:none}
 
 /* いま何ページめか。上のバーの右に小さく置く */
 .rpos{font-family:var(--mono);font-size:11.5px;opacity:.65;white-space:nowrap;padding-left:2px}
-.rprog{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(128,128,128,.2);pointer-events:none}
+/* 読んだところの細い線。ホームバーに隠れないよう、その上に置く */
+.rprog{position:fixed;left:0;right:0;bottom:var(--safe-b);height:3px;
+  background:rgba(128,128,128,.2);pointer-events:none}
 .rprog i{display:block;height:100%;background:var(--ch,var(--c,#FF7A18))}
 
 /* 巻頭の語注は「語（品詞）意味 — 例文」の表。折り返した2行目を字下げし、
@@ -956,7 +963,7 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 
 <script>
 "use strict";
-const APP_VER = "2027-01-02 単独行を足した（日本語は Japanese Notes の中）";   // どの版が動いているか確かめるための表示
+const APP_VER = "2027-01-02 画面のいちばん外側の色を合わせて、端まで出るようにした";   // どの版が動いているか確かめるための表示
 
 /* ============ ジャンル定義 ============ */
 const GENRES = [
@@ -1247,6 +1254,8 @@ function toast(msg){
 function show(id){
   $$(".view").forEach(v=>v.classList.toggle("on",v.id===id));
   window.scrollTo(0,0);
+  // 画面を替えたら、いちばん外側の色も必ず合わせる
+  try{ paintShell((THEMES[readerTheme()]||{}).bg); }catch(e){}
 }
 
 /* ============ ジャンル自動判定 ============ */
@@ -1554,7 +1563,18 @@ function applyReaderStyle(){
   $("#page").style.setProperty("--fs",S.fs+"px");
   $("#page").style.setProperty("--lh",S.lh);
   $$("#themes button").forEach(b=>b.dataset.on = b.dataset.th===id?"1":"0");
-  document.querySelector('meta[name=theme-color]').setAttribute("content", $("#shelf").classList.contains("on")?"#F2EFE7":t.bg);
+  paintShell(t.bg);
+}
+/* いちばん外側（html・body・ブラウザの上下の帯）の色を、
+   いま開いている画面に合わせる。ここを合わせないと、ホームバーのところや
+   アドレスバーの裏に、body の暗い色が帯になって出る。 */
+function paintShell(readerBg){
+  const onShelf = $("#shelf").classList.contains("on");
+  const onEdit  = $("#edit") && $("#edit").classList.contains("on");
+  const bg = onShelf ? "#F2EFE7" : (onEdit ? "#12131A" : (readerBg || "#12131A"));
+  document.documentElement.style.background = bg;
+  document.body.style.background = bg;
+  document.querySelector('meta[name=theme-color]').setAttribute("content", bg);
 }
 async function openBook(id){
   SPEAK.stop();

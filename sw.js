@@ -1,5 +1,5 @@
 // BOOKSHELF — オフライン用のキャッシュ
-const CACHE = "bookshelf-v5";
+const CACHE = "bookshelf-v6";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png"];
 // 表紙。1 枚でも取れないと addAll は全部やめてしまうので、こちらは 1 枚ずつ入れる
 const COVERS = [
