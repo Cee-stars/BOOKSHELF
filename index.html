@@ -45,6 +45,8 @@
   --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
 
   --safe-t:env(safe-area-inset-top,0px);
+  /* 生の値。paintFit() が、画面とのずれを引いて --safe-b に書き直す */
+  --safe-b-raw:env(safe-area-inset-bottom,0px);
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -53,11 +55,33 @@
    下に body の色の帯が出る（iPhone のはみ出しスクロール）。
    overscroll-behavior は html に書かないとページには効かない
    （body に書いても、ページのスクロールには伝わらない）。 */
-html{height:100%;background:var(--ink);overflow:hidden;overscroll-behavior:none}
+/* 地の色は、最初に出る画面（棚）の紙色にしておく。--ink にしておくと、
+   paintShell が走るまでの数百ms、アプリが描けない下の帯が暗いままになる。 */
+html{height:100%;background:#F2EFE7;overflow:hidden;overscroll-behavior:none}
+
+/* ---------- ホーム画面から開いたときの、下の帯 ----------
+   iPhone をホーム画面のアイコンから開くと、WebKit が
+   「アプリが描ける高さ」を safe-area-inset-top のぶん（16 Pro Max で 62px）
+   短く報告する不具合がある。position:fixed も 100% も、その短い高さが基準に
+   なるので、画面の下端に届かず、空いたところが地の色で塗られて帯になる。
+   ページの高さを画面より少しだけ高くしてやると、WebKit が計算し直して
+   本来の高さに戻る。これが既知の回避策。
+   ただし height:100% と overflow:hidden のままだと、ページが高くなれず
+   効かないので、ここだけ緩める。代わりに、ページがずれたら JS が 0 に戻す。 */
+@media (display-mode:standalone),(display-mode:fullscreen){
+  html{
+    height:auto;overflow:visible;
+    min-height:calc(100% + env(safe-area-inset-top,0px) + 1px);
+  }
+  body{
+    position:static;height:auto;
+    min-height:calc(100% + env(safe-area-inset-top,0px) + 1px);
+  }
+}
 body{
   position:fixed;top:0;left:0;right:0;bottom:0;
   width:100%;height:100%;overflow:hidden;overscroll-behavior:none;
-  margin:0;background:var(--ink);color:var(--text);
+  margin:0;background:#F2EFE7;color:var(--text);
   font-family:var(--ui);
   -webkit-text-size-adjust:100%;
 }
@@ -415,12 +439,15 @@ body[data-speak="1"] .foot{bottom:var(--spkh,194px);background:none}
 
 /* いま何ページめか。上のバーの右に小さく置く */
 .rpos{font-family:var(--mono);font-size:11.5px;opacity:.65;white-space:nowrap;padding-left:2px}
-/* 読んだところの細い線。いちばん下の端に置く。
-   safe-area のぶん浮かせると、Safari では 100px も上がってしまい、
-   画面の途中に線が横切って帯のように見えるので、ここは 0 にする。 */
-.rprog{position:fixed;left:0;right:0;bottom:0;height:3px;
-  background:rgba(128,128,128,.2);pointer-events:none}
-.rprog i{display:block;height:100%;background:var(--ch,var(--c,#FF7A18))}
+/* 読んだところの細い線は、画面の下端には置かない。
+   iPhone では、アプリが描ける範囲が画面より短いことがある（実測 61px）。
+   そこへ線を引くと、ちょうど境目に横線が出て、その下が帯に見えてしまう。
+   進み具合は、下のバーの「残り時間」と、棚の表紙の帯で分かるので、
+   ここは出さない。要素は JS が触るので残してある。 */
+.rprog{display:none}
+#sbProbe{position:fixed;left:0;bottom:0;width:0;height:var(--safe-b-raw);
+  visibility:hidden;pointer-events:none}
+.rprog i{display:block;height:100%}
 
 /* 巻頭の語注は「語（品詞）意味 — 例文」の表。折り返した2行目を字下げし、
    細い線で1項目ずつ区切ると、本文と同じ体裁のまま表として読める */
@@ -701,6 +728,12 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 </head>
 <body>
 
+<!-- 安全領域の実寸を測るための物差し。どの画面を出していても測れるよう、
+     body の直下に置く（.view の中に入れると display:none で測れなくなる）。
+     CSS 変数は getPropertyValue では env(...) の文字列のまま返ってくるので、
+     高さにして読む。 -->
+<i id="sbProbe" aria-hidden="true"></i>
+
 <!-- ============ 棚 ============ -->
 <section id="shelf" class="view on">
   <div class="rack" id="list">
@@ -960,7 +993,7 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
   <input type="file" id="jsonIn" accept="application/json,.json" hidden>
   <div class="hint">本は端末の中だけに保存されます。ブラウザやアプリごとに保存場所が分かれることがあるので、
   ホーム画面に追加した直後や機種変更の前に、いちど書き出しておくと安心です。装飾と背景の紙も一緒に保存されます。
-  <br><span id="appVer" class="ver"></span></div>
+  <br><span id="appVer" class="ver"></span><br><span id="appFit" class="ver"></span></div>
   <button class="ghost" data-close="1">閉じる</button>
 </div></div>
 
@@ -968,7 +1001,7 @@ body[data-speak="1"][data-focus="1"] .page:has(p[data-now="1"]) p[data-now="1"]{
 
 <script>
 "use strict";
-const APP_VER = "2027-01-02 下の赤い線を、画面のいちばん下に戻した";   // どの版が動いているか確かめるための表示
+const APP_VER = "2027-01-02 下の帯。三国志で総点検して直した（v9）";   // どの版が動いているか確かめるための表示
 
 /* ============ ジャンル定義 ============ */
 const GENRES = [
@@ -1574,12 +1607,30 @@ function applyReaderStyle(){
    いま開いている画面に合わせる。ここを合わせないと、ホームバーのところや
    アドレスバーの裏に、body の暗い色が帯になって出る。 */
 function paintShell(readerBg){
-  const onShelf = $("#shelf").classList.contains("on");
-  const onEdit  = $("#edit") && $("#edit").classList.contains("on");
-  const bg = onShelf ? "#F2EFE7" : (onEdit ? "#12131A" : (readerBg || "#12131A"));
+  // 画面の下をふさぐもの（読み上げバー・装飾バー・シート）が開いていたら、
+  // アプリが描けない下の帯もその面の色にする。ここを合わせないと、
+  // 暗いバーの下に明るい紙色が 1 本残って帯に見える。
+  const covered =
+    ($("#speakBar") && $("#speakBar").classList.contains("on")) ||
+    ($("#styleBar") && $("#styleBar").classList.contains("on")) ||
+    !!document.querySelector(".sheet.on");
+  let bg;
+  if(covered){
+    bg = "#1B1D27";                                  // --ink-2（バーとシートの面）
+  }else{
+    const onShelf = $("#shelf").classList.contains("on");
+    const onEdit  = $("#edit") && $("#edit").classList.contains("on");
+    bg = onShelf ? "#F2EFE7" : (onEdit ? "#12131A" : (readerBg || lastReaderBg || "#12131A"));
+  }
+  if(!covered && readerBg) lastReaderBg = readerBg;
   document.documentElement.style.background = bg;
   document.body.style.background = bg;
   document.querySelector('meta[name=theme-color]').setAttribute("content", bg);
+}
+let lastReaderBg = null;
+/* バーやシートを開け閉めしたら、外側の色も塗り直す */
+function repaintShell(){
+  try{ paintShell((THEMES[readerTheme()]||{}).bg); }catch(e){}
 }
 async function openBook(id){
   SPEAK.stop();
@@ -1975,12 +2026,14 @@ function applyStyle(patch){
 function showStyleBar(){
   document.body.dataset.mark="1";          // バーの高さぶん、下に送れる余白を足す
   $("#styleBar").classList.add("on");
+  repaintShell();
   updateBarState();
   requestAnimationFrame(keepSelVisible);
 }
 function hideStyleBar(){
   $("#styleBar").classList.remove("on");
   delete document.body.dataset.mark;
+  repaintShell();
   selTargets=[];
 }
 /* 画面の一番下の行を選ぶと、出てきたバーがその行を隠してしまう。
@@ -2035,8 +2088,8 @@ document.addEventListener("selectionchange",()=>{
 // プレビューをドラッグ中は、指を離した場所が幕の上でも閉じないようにする。
 // setPointerCapture を使っても click は幕へ飛ぶので、このフラグが必要
 let dragging = false;
-function openSheet(id){ hideStyleBar(); $("#"+id).classList.add("on"); }
-function closeSheets(){ $$(".sheet").forEach(s=>s.classList.remove("on")); }
+function openSheet(id){ hideStyleBar(); $("#"+id).classList.add("on"); repaintShell(); }
+function closeSheets(){ $$(".sheet").forEach(s=>s.classList.remove("on")); repaintShell(); }
 $$(".sheet").forEach(s=>{
   s.addEventListener("click",e=>{ if(e.target===s && !s.dataset.noclose && !dragging) closeSheets(); });
 });
@@ -3745,8 +3798,27 @@ document.addEventListener("keydown",e=>{
    data: や blob: の URL は iOS がホーム画面のアイコンとして読めないため。 */
 
 if("serviceWorker" in navigator){
+  // 新しい版が届いたら、画面も入れ替える。
+  // これが無いと、裏方（Service Worker）だけ新しくなって、
+  // 表示しているページはいつまでも古いまま、ということが起きる。
+  let 入れ替え中=false;
+  const もとから居た = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(!もとから居た) return;        // はじめて登録したときは読み直さない
+    if(入れ替え中) return; 入れ替え中=true;
+    location.reload();
+  });
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("sw.js").catch(()=>{});
+    navigator.serviceWorker.register("sw.js")
+      .then(r=>{ if(r) r.update().catch(()=>{}); })
+      .catch(()=>{});
+  });
+  // iPhone でホーム画面から開いたアプリは、切り替えて戻ってきただけでは
+  // ページを開き直さない＝更新も見に行かない。戻ってきたときに見に行く。
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden) return;
+    navigator.serviceWorker.getRegistration()
+      .then(r=>{ if(r) r.update().catch(()=>{}); }).catch(()=>{});
   });
 }
 
@@ -3766,6 +3838,7 @@ const SPEAK = (()=>{
   function open(on){
     document.body.dataset.speak = on?"1":"0";
     $("#speakBar").classList.toggle("on",on);
+    repaintShell();
     // 下のバー（Read｜Listen）を、読み上げバーのぶんだけ持ち上げる
     document.documentElement.style.setProperty("--spkh",
       on ? ($("#speakBar").offsetHeight+8)+"px" : "0px");
@@ -4203,6 +4276,40 @@ async function addTripleBooks(all){
   return out;
 }
 
+/* ---------- 画面とアプリの描ける範囲のずれ ----------
+   iPhone では、アプリが描ける高さが画面より短いことがある（実測 61px）。
+   その下は body の色で塗られるだけで、アプリからは何も描けない。
+   ホームバーはもうその外にあるので、さらに safe-area ぶんの余白を足すと、
+   下のバーが二重に浮いてしまう。ずれたぶんだけ、余白を差し引く。 */
+function paintFit(){
+  const sh = (window.screen && screen.height) || 0;
+  const ih = window.innerHeight || 0;
+  let gap = (sh && ih && sh > ih && sh - ih < 200) ? Math.round(sh - ih) : 0;
+  // 安全領域の実値。物差しの高さで測る
+  // （getPropertyValue("--safe-b-raw") は env(...) の文字列のままなので数にならない）
+  const probe = document.getElementById("sbProbe");
+  const sb = probe ? Math.round(probe.getBoundingClientRect().height) : 0;
+  document.documentElement.style.setProperty("--safe-b",
+    Math.max(0, Math.round(sb - gap)) + "px");
+  const el = document.getElementById("appFit");
+  if(el) el.textContent = "画面 " + sh + " / アプリ " + ih +
+    "（差 " + gap + "）／ 下の安全領域 " + Math.round(sb) +
+    " → " + Math.max(0, Math.round(sb - gap)) +
+    (window.matchMedia("(display-mode: standalone)").matches ||
+     window.navigator.standalone ? " / ホーム画面から" : " / ブラウザから");
+}
+addEventListener("resize", paintFit);
+if(window.visualViewport) visualViewport.addEventListener("resize", paintFit);
+/* 上の回避策でページが数十px だけ高くなるので、指でずらせてしまう。
+   中身（.rack / .scroll）は別に動くので、ページ自体は常に 0 に戻す。 */
+(function pinPage(){
+  let t=0;
+  addEventListener("scroll", ()=>{
+    if(t) return;
+    t=requestAnimationFrame(()=>{ t=0; if(window.scrollY) window.scrollTo(0,0); });
+  }, {passive:true});
+})();
+
 /* ============ 起動 ============ */
 (async function init(){
   let all=[];
@@ -4241,6 +4348,7 @@ async function addTripleBooks(all){
   applyReaderStyle();
     renderList();
   $("#appVer").textContent = "版：" + APP_VER;
+  paintFit();
   SPEAK.start();
   SYNC.paint("");                // 同期の状態を点で表す
   if(SYNC.on()){ SYNC.run(); SYNC.start(); }   // 起動時に取り込み、以降は定期的に見に行く

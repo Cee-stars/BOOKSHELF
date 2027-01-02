@@ -1,7 +1,8 @@
 // BOOKSHELF — オフライン用のキャッシュ
-const CACHE = "bookshelf-v8";
+const CACHE = "bookshelf-v9";
+// これが無いと始まらないもの
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png"];
-// 表紙。1 枚でも取れないと addAll は全部やめてしまうので、こちらは 1 枚ずつ入れる
+// 表紙
 const COVERS = [
   "./covers/sample-other-way-home.jpg", "./covers/sample-maple-street.jpg",
   "./covers/sample-golden-drop.jpg", "./covers/sample-corner-cafe.jpg",
@@ -11,19 +12,32 @@ const COVERS = [
   "./covers/sample-ten-rings.jpg", "./covers/tandokuko-01.jpg"
 ];
 
+// 1 つずつ入れる。1 つ失敗しても、ほかと install 全体は止めない。
+//   ・addAll は 1 つでもこけると全部やめてしまう。すると install が失敗し、
+//     activate が一度も走らないので、古いキャッシュが永久に残る。
+//   ・cache:"reload" にしないと、配信側の max-age（GitHub Pages は 600 秒）
+//     のせいで、新しいキャッシュの中に古い index.html が入ることがある。
+function put(c, u){
+  return fetch(new Request(u, {cache: "reload"}))
+    .then(res => (res && res.ok) ? c.put(u, res) : null)
+    .catch(() => null);
+}
+
 self.addEventListener("install", e => {
   e.waitUntil(
     caches.open(CACHE)
-      .then(c => c.addAll(FILES).then(() =>
-        Promise.all(COVERS.map(u => c.add(u).catch(() => {})))))
+      .then(c => Promise.all(FILES.concat(COVERS).map(u => put(c, u))))
+      .catch(() => null)
       .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", e => {
+  // 古いキャッシュの掃除は、install の成否と切り離す（install がこけても必ず走る）
   e.waitUntil(
     caches.keys()
       .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .catch(() => null)
       .then(() => self.clients.claim())
   );
 });
@@ -40,6 +54,12 @@ self.addEventListener("fetch", e => {
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;
 
+  // 控えを返すときは、必ずいまの版のキャッシュから。
+  // caches.match(req) は名前を指定しないと、オリジン内の全キャッシュを
+  // 作られた順に探すので、消し損ねた古いキャッシュの方が勝ってしまう。
+  const fromCache = r =>
+    caches.match(r, {cacheName: CACHE}).catch(() => undefined);
+
   e.respondWith(
     fetch(req)
       .then(res => {
@@ -47,10 +67,10 @@ self.addEventListener("fetch", e => {
         caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
         return res;
       })
-      .catch(() => caches.match(req).then(r => {
+      .catch(() => fromCache(req).then(r => {
         if (r) return r;
         // ページを開こうとしたときだけ、控えの index.html を返す
-        if (req.mode === "navigate") return caches.match("./index.html");
+        if (req.mode === "navigate") return fromCache("./index.html").then(x => x || Response.error());
         return Response.error();
       }))
   );
